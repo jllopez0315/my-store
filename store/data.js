@@ -71,7 +71,7 @@ const PRODUCTS = [
   { name: "5-Amino-1MQ",                 size: "50mg",   price: 80,  stock: true,  slug: "5-amino-1mq" },
   { name: "Cagrilintide",                size: "10mg",   price: 90,  stock: true,  slug: "cagrilintide" },
   { name: "Epithalon",                   size: "10mg",   price: 60,  stock: true,  slug: "epithalon" },
-  { name: "Glutathione",                 size: "1500mg", price: 100, stock: true,  slug: "glutathione" },
+  { name: "Glutathione",                 size: "1500mg", price: 80,  stock: true,  slug: "glutathione" },
   { name: "Lipo-C + B12",                size: "216mg",  price: 60,  stock: true,  slug: "lipo-c-b12", liquid: true },
   // supply: true files it under the Supplies filter.
   // liquid: true draws the vial filled with liquid instead of powder.
@@ -109,7 +109,7 @@ const KITS = [
   { name: "5-Amino-1MQ",                 size: "50mg kit · 10 vials",    price: 640,  stock: true },
   { name: "Cagrilintide",                size: "10mg kit · 10 vials",    price: 720,  stock: true },
   { name: "Epithalon",                   size: "10mg kit · 10 vials",    price: 480,  stock: true },
-  { name: "Glutathione",                 size: "1500mg kit · 10 vials",  price: 800,  stock: true },
+  { name: "Glutathione",                 size: "1500mg kit · 10 vials",  price: 640,  stock: true },
   { name: "Lipo-C + B12",                size: "216mg kit · 10 vials",   price: 480,  stock: false, liquid: true },
 ];
 
