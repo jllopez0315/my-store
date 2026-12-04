@@ -234,12 +234,12 @@ const SETTINGS = {
      gets the same black bar at the top. Outside those dates it all goes
      back on its own. Set lines to [] to turn it off. */
   saleBanner: {
-    starts: "2026-11-06",
-    ends: "2026-11-30",
+    starts: "2026-12-04",
+    ends: "2026-12-31",
     lines: [
-      "Black Friday BOGO: buy one vial, get the second 50% off",
-      "Second vial of equal or lesser value. Applied automatically at checkout",
-      "Ends November 30"
+      "New Year BOGO: buy one vial, get the second free",
+      "Single vials only. Second vial of equal or lesser value. Applied automatically at checkout",
+      "Ends December 31"
     ]
   },
 
@@ -249,7 +249,7 @@ const SETTINGS = {
      first, so the cheaper vial of each pair is the discounted one.
      Kits, research sets, and supplies do not count. An order gets either
      this deal or a discount code, whichever saves more, never both. */
-  bogo: { label: "BOGO", starts: "2026-11-25", ends: "2026-11-30", percentOff: 50 },
+  bogo: { label: "BOGO", starts: "2026-12-04", ends: "2026-12-31", percentOff: 100 },
 
   /* ---------- PAYMENT ----------
      methods = the ways a buyer can pay, shown on the confirmation
