@@ -52,6 +52,7 @@ const TERMS_VERSION = SETTINGS.termsVersion;
    ---------------------------------------------------------------- */
 const PRODUCTS = [
   { name: "RT30",                        size: "30mg",   price: 150, stock: true,  slug: "rt30" },
+  { name: "RT20",                        size: "20mg",   price: 120, stock: true,  slug: "rt20" },
   { name: "Tesamorelin",                 size: "10mg",   price: 60,  stock: true,  slug: "tesamorelin" },
   { name: "MOTS-C",                      size: "10mg",   price: 60,  stock: true,  slug: "mots-c" },
   { name: "Wolverine (BPC-157/TB-500)",  size: "20mg",   price: 80,  stock: true,  slug: "wolverine", sortAs: "BPC-157/TB-500" },
@@ -90,6 +91,7 @@ const KITS = [
   { name: "Bacteriostatic Water", size: "10mL kit · 10 vials", price: 100, stock: true, also: "supply", liquid: true },
   { name: "Bacteriostatic Water", size: "3mL kit · 10 vials",  price: 50,  stock: true, also: "supply", liquid: true },
   { name: "RT30",                        size: "30mg kit · 10 vials",    price: 1200, stock: true },
+  { name: "RT20",                        size: "20mg kit · 10 vials",    price: 960,  stock: true },
   { name: "Tesamorelin",                 size: "10mg kit · 10 vials",    price: 480,  stock: true },
   { name: "MOTS-C",                      size: "10mg kit · 10 vials",    price: 480,  stock: true },
   { name: "Wolverine (BPC-157/TB-500)",  size: "20mg kit · 10 vials",    price: 640,  stock: true, sortAs: "BPC-157/TB-500" },
@@ -256,6 +258,9 @@ const STACKS = [
    sample: true adds the word "(sample)" beside the purity. Remove
               it from your real rows. */
 const COAS = [
+  { report: "Supplier report (Real Peptides)", compound: "RT20", size: "20mg",
+    batch: "KVR-2026-82A430", analyzed: "2026-11-03", purity: "99.909",
+    lab: "Kovera Labs", file: "coa/rt20-20mg.pdf", fullPanel: true },
   { report: "Supplier report (USA Made)", compound: "GLOW", size: "70mg",
     batch: "27Aug2026-28", analyzed: "2026-08-24", purity: "99.4",
     lab: "AxisPharm", file: "coa/glow-70mg-usa-made.pdf" },
