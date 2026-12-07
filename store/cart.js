@@ -59,6 +59,24 @@ function cartLines() {
 }
 function cartCount() { return cartLines().reduce((n, l) => n + l.qty, 0); }
 function cartSubtotal() { return cartLines().reduce((s, l) => s + l.item.price * l.qty, 0); }
+// BOGO savings (settings.js: bogo), worked out the same way checkout does:
+// every second single vial, priciest first, gets percentOff.
+function cartBogoSavings() {
+  const b = (typeof SETTINGS !== "undefined" && SETTINGS.bogo) || null;
+  if (!b || !(Number(b.percentOff) > 0)) return 0;
+  if (b.starts && /^\d{4}-\d{2}-\d{2}$/.test(b.starts) && new Date() < new Date(b.starts + "T00:00:00")) return 0;
+  if (b.ends && /^\d{4}-\d{2}-\d{2}$/.test(b.ends) && new Date() > new Date(b.ends + "T23:59:59")) return 0;
+  const prices = [];
+  cartLines().forEach(l => {
+    const it = l.item;
+    if (it.isKit || it.isStack || it.supply || !(it.price > 0)) return;
+    for (let i = 0; i < l.qty; i++) prices.push(it.price);
+  });
+  prices.sort((x, y) => y - x);
+  let off = 0;
+  for (let i = 1; i < prices.length; i += 2) off += prices[i] * Number(b.percentOff) / 100;
+  return Math.round(off);
+}
 
 // How a line ships: all now, all in 2 to 3 weeks, or split
 function lineShipNote(item, qty) {
@@ -242,10 +260,18 @@ function cartRender() {
   }).join("");
 
   const sub = cartSubtotal();
-  const away = FREE_SHIPPING_OVER - sub;
-  const pct = Math.min(100, Math.round(sub / FREE_SHIPPING_OVER * 100));
+  const bogoOff = cartBogoSavings();
+  const afterDeal = sub - bogoOff;
+  const away = FREE_SHIPPING_OVER - afterDeal;
+  const pct = Math.min(100, Math.round(afterDeal / FREE_SHIPPING_OVER * 100));
+  const bogoLabel = String((SETTINGS.bogo && SETTINGS.bogo.label) || "BOGO").toUpperCase();
   foot.innerHTML =
     '<div class="row"><span>Subtotal</span><strong>$' + sub + "</strong></div>" +
+    (bogoOff > 0
+      ? '<div class="row" style="color: var(--accent)"><span>' + bogoLabel + " savings</span><span>-$" + bogoOff + "</span></div>" +
+        '<div class="row"><span>After savings</span><strong>$' + afterDeal + "</strong></div>" +
+        '<div class="ship-progress" style="margin: 0 0 4px">Applied automatically at checkout.</div>'
+      : "") +
     '<div class="ship-progress">' + (away > 0 ? "Add $" + away + " more for free shipping." : "You have free shipping.") +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
     '<a class="btn" href="checkout.html">Checkout</a>' +

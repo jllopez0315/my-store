@@ -441,7 +441,8 @@ function shippingCost() {
   const choice = shippingChoice();
   if (choice.startsWith("Overnight")) return OVERNIGHT_COST;
   if (choice.startsWith("Expedited")) return EXPEDITED_COST;
-  return sub >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FLAT;
+  // Free shipping goes by the total after any discount.
+  return sub - discountAmount() >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FLAT;
 }
 /* ---------- Discount codes (settings.js: discounts) ---------- */
 const DISCOUNT_KEY = "store_discount_code";
@@ -510,7 +511,7 @@ function updateTotals() {
   document.getElementById("total").textContent = "$" + orderTotal();
   document.getElementById("order-in-note").classList.toggle("show", cartHasOrderIn());
   const nudge = document.getElementById("ship-nudge");
-  const away = FREE_SHIPPING_OVER - sub;
+  const away = FREE_SHIPPING_OVER - (sub - off);
   // Only Standard is ever waived, so the nudge stays hidden on Expedited
   // and Overnight rather than promising a discount that can't happen.
   const onStandard = !shippingChoice().startsWith("Overnight") && !shippingChoice().startsWith("Expedited");
