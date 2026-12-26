@@ -220,6 +220,24 @@ html.layout-center[data-theme="light"] .hero .veil { background: linear-gradient
   html.layout-right .vial-side { order: 2; }
 }
 
+/* ---------- Promise bar (settings.js promiseBar) ---------- */
+.promise-bar {
+  background: linear-gradient(100deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 55%, #050a14) 55%, color-mix(in srgb, var(--accent) 30%, #050a14) 100%);
+  color: #fff;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+.promise-bar .inner { max-width: 1160px; margin: 0 auto; padding: 30px 24px; display: grid; grid-template-columns: repeat(3, 1fr); }
+.promise-bar .promise { text-align: center; padding: 4px 18px; border-left: 1px solid rgba(255,255,255,0.35); }
+.promise-bar .promise:first-child { border-left: none; }
+.promise-bar .promise-title { margin: 0; font-family: var(--font-heading); font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; color: #fff; }
+.promise-bar .promise-sub { margin: 8px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.88); }
+@media (max-width: 720px) {
+  .promise-bar .inner { grid-template-columns: 1fr; padding: 22px 20px; }
+  .promise-bar .promise { border-left: none; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.25); }
+  .promise-bar .promise:first-child { border-top: none; }
+}
+
 /* ---------- Three facts strip (settings.js facts) ----------
    Hidden unless at least one fact is filled in. */
 .facts { background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -405,6 +423,11 @@ html.layout-center[data-theme="light"] .hero .veil { background: linear-gradient
   </div>
 </section>
 
+<!-- ============ PROMISE BAR (settings.js promiseBar; hidden when empty) ============ -->
+<section class="promise-bar" id="promise-bar" hidden aria-label="Our promises">
+  <div class="inner"></div>
+</section>
+
 <!-- ============ THREE FACTS (from settings.js; hidden when all three are empty) ============ -->
 <section class="facts" id="facts" hidden>
   <div class="inner">
@@ -513,6 +536,22 @@ html.layout-center[data-theme="light"] .hero .veil { background: linear-gradient
 <script src="data.js"></script>
 <script src="cart.js"></script>
 <script>
+/* ---------- Promise bar, from settings.js ---------- */
+(function promiseBar() {
+  const list = (SETTINGS.promiseBar || []).filter(p => p && (p.title || p.sub));
+  const bar = document.getElementById("promise-bar");
+  if (!bar || !list.length) return;
+  const free = String((SETTINGS.shipping || {}).freeOver ?? "");
+  const box = bar.querySelector(".inner");
+  list.slice(0, 3).forEach(p => {
+    const d = document.createElement("div"); d.className = "promise";
+    const t = document.createElement("p"); t.className = "promise-title"; t.textContent = String(p.title || "");
+    const s = document.createElement("p"); s.className = "promise-sub"; s.textContent = String(p.sub || "").replace("{freeOver}", free);
+    d.append(t, s); box.appendChild(d);
+  });
+  bar.hidden = false;
+})();
+
 /* ---------- Headline and facts strip, from settings.js ----------
    Runs now, and again if theme.js fetches newer choices from the
    admin's "Look & layout" screen (the "store-settings" event). */

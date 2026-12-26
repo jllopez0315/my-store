@@ -159,6 +159,16 @@ const SETTINGS = {
      all as "" to hide the strip. Nothing is added to your words. */
   facts: ["", "", ""],
 
+  /* ---------- PROMISE BAR (home page, under the top section) ----------
+     Three short promises in a colored band. Each has a big line and a
+     small line. "{freeOver}" is filled in from shipping.freeOver, so the
+     free shipping line always matches checkout. Empty list hides the bar. */
+  promiseBar: [
+    { title: "Third Party Tested", sub: "Independent lab, every batch" },
+    { title: "99%+ Purity",        sub: "Published lab reports" },
+    { title: "Free Shipping",      sub: "On orders over ${freeOver}" }
+  ],
+
   /* ---------- SYNC (filled in during Session 3) ----------
      Once your database exists, the admin gets a "Look & layout" screen
      where you change the brand text, the logo, the look, the home page
