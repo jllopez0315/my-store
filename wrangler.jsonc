@@ -1,0 +1,11 @@
+// Settings for the "elite-research-science" Cloudflare Worker (eliteresearchscience.com).
+// It publishes ONLY the science/ folder. The store and admin are separate
+// Cloudflare Pages projects with their own root folders and ignore this file.
+{
+  "name": "elite-research-science",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./science",
+    "not_found_handling": "404-page"
+  }
+}
