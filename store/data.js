@@ -258,6 +258,10 @@ const STACKS = [
    sample: true adds the word "(sample)" beside the purity. Remove
               it from your real rows. */
 const COAS = [
+  // Liquid blend: identity and the full safety panel, no purity figure.
+  { report: "Supplier report (Iron Aminos)", compound: "Lipo-C + B12", size: "216mg",
+    batch: "2612031151", analyzed: "2026-12-05",
+    lab: "Freedom Diagnostics Testing", file: "coa/lipo-c-b12-216mg-iron-aminos-2026-12.pdf", fullPanel: true },
   { report: "Supplier report (Real Peptides)", compound: "GLP-RT20", size: "20mg",
     batch: "KVR-2026-82A430", analyzed: "2026-11-03", purity: "99.909",
     lab: "Kovera Labs", file: "coa/rt20-20mg.pdf", fullPanel: true },
@@ -268,7 +272,7 @@ const COAS = [
   // but did not measure purity, so this row has no purity value.
   { report: "Supplier report (Iron Aminos)", compound: "Lipo-C + B12", size: "216mg",
     batch: "2610279087", analyzed: "2026-10-28",
-    lab: "Freedom Diagnostics Testing", file: "coa/lipo-c-b12-216mg-iron-aminos.pdf", fullPanel: true },
+    lab: "Freedom Diagnostics Testing", file: "coa/lipo-c-b12-216mg-iron-aminos.pdf", fullPanel: true, archived: true },
   { report: "Supplier report (Kerui)", compound: "KLOW", size: "80mg",
     batch: "2609250800", analyzed: "2026-09-27", purity: "99.67",
     lab: "Freedom Diagnostics Testing", file: "coa/klow-80mg-kerui.pdf" },
