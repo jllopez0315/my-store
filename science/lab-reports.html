@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lab report lookup | Elite Research Science</title>
+<meta name="description" content="Search every published certificate of analysis from Elite Research Labs by product, lot, or report number.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<script src="site.js"></script>
+<main>
+<section class="hero page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Lab report lookup</p>
+    <h1>Find a lab report</h1>
+    <p class="lede">Search by product name, lot or report number, or lab. Every report opens as the lab's original PDF. This list comes straight from our store, so it is always current.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="search">
+      <label for="q" class="eyebrow" style="flex-basis:100%;margin:0">Search reports</label>
+      <input id="q" type="search" placeholder="e.g. GHK-Cu, 2610010548, Freedom Diagnostics" autocomplete="off">
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="reports" id="reports"><p class="notice">Loading lab reports…</p></div>
+    <p class="prose" style="margin-top:28px;font-size:15px">Not sure what a result means? <a href="reading-lab-reports.html">Read our guide to lab reports</a>.</p>
+  </div>
+</section>
+</main>
+<script>
+(function () {
+  const STORE = (window.STORE_URL_OVERRIDE || SITE.storeUrl).replace(/\/$/, "");
+  const box = document.getElementById("reports"), q = document.getElementById("q"), count = document.getElementById("count");
+
+  function load(src) {
+    return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+  }
+  function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function fileUrl(f) { return /^https?:/.test(f) ? f : STORE + "/" + String(f).replace(/^\//, ""); }
+
+  let groups = [];
+  function build() {
+    const map = new Map();
+    (window.COAS || COAS || []).forEach(c => {
+      const k = c.compound + "|" + c.size;
+      if (!map.has(k)) map.set(k, { compound: c.compound, size: c.size, current: [], earlier: [] });
+      map.get(k)[c.archived ? "earlier" : "current"].push(c);
+    });
+    groups = [...map.values()].filter(g => g.current.length || g.earlier.length)
+      .sort((a, b) => a.compound.localeCompare(b.compound) || parseFloat(a.size) - parseFloat(b.size));
+  }
+  function hay(g) { return [g.compound, g.size, ...[...g.current, ...g.earlier].flatMap(c => [c.batch, c.report, c.lab])].join(" ").toLowerCase(); }
+  function card(g) {
+    const c = g.current[0] || g.earlier[0];
+    const pills = [c.purity ? `<span class="pill purity">Purity ${esc(c.purity)}%${c.sample ? " (sample)" : ""}</span>` : `<span class="pill">Identity only</span>`];
+    if (c.fullPanel) pills.push(`<span class="pill panel">Full panel</span>`);
+    const rest = (g.current.length ? g.earlier : g.earlier.slice(1));
+    const earlier = rest.length ? `<details class="earlier"><summary>Earlier batches (${rest.length})</summary><ul>${rest.map(e =>
+      `<li><a href="${esc(fileUrl(e.file))}" target="_blank" rel="noopener">Lot ${esc(e.batch)}</a> · ${esc(e.lab)} · ${esc(e.analyzed)}${e.purity ? " · " + esc(e.purity) + "%" : ""}</li>`).join("")}</ul></details>` : "";
+    return `<article class="report">
+      <h3>${esc(g.compound)}<small>${esc(g.size)}</small></h3>
+      <div class="meta"><span><b>Lot</b> ${esc(c.batch)}</span><span><b>Lab</b> ${esc(c.lab)}</span><span><b>Tested</b> ${esc(c.analyzed)}</span></div>
+      <div class="pills">${pills.join("")}</div>
+      <a class="btn open" href="${esc(fileUrl(c.file))}" target="_blank" rel="noopener">Open report (PDF)</a>
+      ${earlier}
+    </article>`;
+  }
+  function render() {
+    const term = q.value.trim().toLowerCase();
+    const list = term ? groups.filter(g => hay(g).includes(term)) : groups;
+    box.innerHTML = list.length ? list.map(card).join("") : `<p class="notice">No reports match "${esc(q.value)}". Try a product name or a lot number.</p>`;
+    count.textContent = list.length + (list.length === 1 ? " product" : " products");
+  }
+
+  load(STORE + "/settings.js").then(() => load(STORE + "/data.js")).then(() => {
+    build(); render();
+    const pre = new URLSearchParams(location.search).get("q"); if (pre) { q.value = pre; render(); }
+    q.addEventListener("input", render);
+  }).catch(() => {
+    box.innerHTML = `<p class="notice">The lab reports could not be loaded right now. You can also find every report on each product page at <a href="${esc(STORE)}">${esc(STORE.replace(/^https?:\/\//, ""))}</a>.</p>`;
+  });
+})();
+</script>
+</body>
+</html>
