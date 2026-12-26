@@ -51,8 +51,8 @@ const TERMS_VERSION = SETTINGS.termsVersion;
    is the one the research sets use.
    ---------------------------------------------------------------- */
 const PRODUCTS = [
-  { name: "RT30",                        size: "30mg",   price: 150, stock: true,  slug: "rt30" },
-  { name: "RT20",                        size: "20mg",   price: 120, stock: true,  slug: "rt20" },
+  { name: "GLP-RT30",                    size: "30mg",   price: 150, stock: true,  slug: "rt30", key: "rt30-30mg" },
+  { name: "GLP-RT20",                    size: "20mg",   price: 120, stock: true,  slug: "rt20", key: "rt20-20mg" },
   { name: "Tesamorelin",                 size: "10mg",   price: 60,  stock: true,  slug: "tesamorelin" },
   { name: "MOTS-C",                      size: "10mg",   price: 60,  stock: true,  slug: "mots-c" },
   { name: "Wolverine (BPC-157/TB-500)",  size: "20mg",   price: 80,  stock: true,  slug: "wolverine", sortAs: "BPC-157/TB-500" },
@@ -90,8 +90,8 @@ const KITS = [
   // Water kits are priced at 10 vials (no free vials), so their page leaves out the "priced at 8" line.
   { name: "Bacteriostatic Water", size: "10mL kit · 10 vials", price: 100, stock: true, also: "supply", liquid: true },
   { name: "Bacteriostatic Water", size: "3mL kit · 10 vials",  price: 50,  stock: true, also: "supply", liquid: true },
-  { name: "RT30",                        size: "30mg kit · 10 vials",    price: 1200, stock: true },
-  { name: "RT20",                        size: "20mg kit · 10 vials",    price: 960,  stock: true },
+  { name: "GLP-RT30",                    size: "30mg kit · 10 vials",    price: 1200, stock: true, key: "rt30-30mg-kit-10-vials" },
+  { name: "GLP-RT20",                    size: "20mg kit · 10 vials",    price: 960,  stock: true, key: "rt20-20mg-kit-10-vials" },
   { name: "Tesamorelin",                 size: "10mg kit · 10 vials",    price: 480,  stock: true },
   { name: "MOTS-C",                      size: "10mg kit · 10 vials",    price: 480,  stock: true },
   { name: "Wolverine (BPC-157/TB-500)",  size: "20mg kit · 10 vials",    price: 640,  stock: true, sortAs: "BPC-157/TB-500" },
@@ -258,7 +258,7 @@ const STACKS = [
    sample: true adds the word "(sample)" beside the purity. Remove
               it from your real rows. */
 const COAS = [
-  { report: "Supplier report (Real Peptides)", compound: "RT20", size: "20mg",
+  { report: "Supplier report (Real Peptides)", compound: "GLP-RT20", size: "20mg",
     batch: "KVR-2026-82A430", analyzed: "2026-11-03", purity: "99.909",
     lab: "Kovera Labs", file: "coa/rt20-20mg.pdf", fullPanel: true },
   { report: "Supplier report (USA Made)", compound: "GLOW", size: "70mg",
@@ -281,7 +281,7 @@ const COAS = [
   { report: "Supplier report (Purple Direct)", compound: "Tesamorelin", size: "10mg",
     batch: "2610010660", analyzed: "2026-10-03", purity: "99.49",
     lab: "Freedom Diagnostics Testing", file: "coa/tesamorelin-10mg-purple-direct.pdf", fullPanel: true },
-  { report: "Supplier report (Maddox Research)", compound: "RT30", size: "30mg",
+  { report: "Supplier report (Maddox Research)", compound: "GLP-RT30", size: "30mg",
     batch: "2610210549", analyzed: "2026-10-22", purity: "99.95",
     lab: "Freedom Diagnostics Testing", file: "coa/rt30-30mg.pdf" },
   { report: "Supplier report (Purple Direct)", compound: "Epithalon", size: "10mg",
@@ -761,6 +761,9 @@ function slugify(s) {
   return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 function itemId(p) {
+  // "key" keeps a renamed product on its old item key, so its admin
+  // inventory row (and any carts already holding it) still match.
+  if (p.key) return p.key;
   if (p.isStack) return "set-" + slugify(p.name);
   return slugify(p.name) + "-" + slugify(p.size);
 }
