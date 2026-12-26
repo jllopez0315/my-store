@@ -165,7 +165,7 @@ const SETTINGS = {
      free shipping line always matches checkout. Empty list hides the bar. */
   promiseBar: [
     { title: "Third Party Tested", sub: "Independent lab, every batch" },
-    { title: "99%+ Purity",        sub: "Published lab reports" },
+    { title: "Published Lab Reports", sub: "Purity and identity, every batch" },
     { title: "Free Shipping",      sub: "On orders over ${freeOver}" }
   ],
 
