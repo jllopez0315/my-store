@@ -346,6 +346,9 @@ async function sendEmails(order, env, host) {
 
 // One call to Cloudflare Email Service. Resolves true when Cloudflare accepted the message.
 async function sendMail(env, message) {
+  // Pasted secrets can carry an invisible space or line break; tokens and IDs never contain whitespace
+  const token = String(env.EMAIL_API_TOKEN || "").replace(/\s+/g, "");
+  const accountId = String(env.EMAIL_ACCOUNT_ID || "").replace(/\s+/g, "");
   const body = Object.assign({}, message);
   // "Orders <orders@yourstore.com>" becomes { address, name }, the shape Cloudflare expects
   const m = String(message.from || "").match(/^\s*"?([^"<]*?)"?\s*<([^<>]+)>\s*$/);
@@ -354,9 +357,9 @@ async function sendMail(env, message) {
   if (message.attachments) {
     body.attachments = message.attachments.map(a => Object.assign({ type: "text/csv", disposition: "attachment" }, a));
   }
-  const res = await fetch("https://api.cloudflare.com/client/v4/accounts/" + env.EMAIL_ACCOUNT_ID + "/email/sending/send", {
+  const res = await fetch("https://api.cloudflare.com/client/v4/accounts/" + accountId + "/email/sending/send", {
     method: "POST",
-    headers: { "Authorization": "Bearer " + env.EMAIL_API_TOKEN, "Content-Type": "application/json" },
+    headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify(body)
   });
   const data = await res.json().catch(() => ({}));
