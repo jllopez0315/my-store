@@ -16,15 +16,13 @@
 
    SET THESE IN CLOUDFLARE (Pages project > Settings > Variables and
    Secrets). Add them as Secrets, then redeploy once:
-     EMAIL_API_TOKEN  required for emails. A Cloudflare API token with
-                      Email Sending: Edit permission.
-     EMAIL_ACCOUNT_ID required for emails. Your Cloudflare account ID.
+     RESEND_API_KEY   required for emails. From resend.com > API Keys.
      ORDER_TO         required. Your email address: where orders arrive.
      ORDER_FROM       optional. The sender line, for example
                       "Orders <orders@yourstore.com>". If left out,
                       "Orders <orders@YOUR-SITE-DOMAIN>" is used. Either
-                      way THE DOMAIN MUST BE SET UP FOR SENDING IN
-                      CLOUDFLARE EMAIL SERVICE or nothing sends.
+                      way THE DOMAIN MUST BE VERIFIED IN RESEND
+                      (resend.com > Domains) or nothing sends.
      SUPABASE_URL     optional. Your Supabase project URL.
      SUPABASE_SERVICE_KEY  optional. The project's service_role key.
                       With both set, every order is also saved by
@@ -142,7 +140,7 @@ async function handleOrder(request, env) {
     return false;
   })]);
   const ok = emailed.owner || saved;
-  if (!ok) console.error("Order " + order.ref + " reached nobody: check EMAIL_API_TOKEN, EMAIL_ACCOUNT_ID, ORDER_TO, and the sending domain in Cloudflare Email Service.");
+  if (!ok) console.error("Order " + order.ref + " reached nobody: check RESEND_API_KEY, ORDER_TO, and the Resend domain.");
   return json({
     ok: ok,
     receipt: !!emailed.buyer,
@@ -310,7 +308,7 @@ function cleanOrder(b) {
 }
 
 /* ============================================================
-   3. EMAILS (through Cloudflare Email Service)
+   3. EMAILS (through Resend)
    Two emails: the owner's alert with every field and a small CSV
    of the shipping address for label tools, and the buyer's receipt.
    Both are sent as plain inline-styled HTML with a text version.
@@ -320,22 +318,22 @@ async function sendEmails(order, env, host) {
     owner: false,
     buyer: false
   };
-  if (!env.EMAIL_API_TOKEN || !env.EMAIL_ACCOUNT_ID) {
-    console.error("EMAIL_API_TOKEN or EMAIL_ACCOUNT_ID is not set; no emails sent.");
+  if (!env.RESEND_API_KEY) {
+    console.error("RESEND_API_KEY is not set; no emails sent.");
     return result;
   }
   if (!env.ORDER_TO) {
     console.error("ORDER_TO is not set; no emails sent.");
     return result;
   }
-  // The sender. The domain in it must be set up for sending in Cloudflare Email Service.
+  // The sender. The domain in it must be verified in Resend.
   const from = env.ORDER_FROM || "Orders <orders@" + host.replace(/^www\./, "") + ">";
 
   // Owner first. The buyer's receipt goes out whatever happened to the first.
-  const [o, b] = await Promise.all([sendMail(env, ownerEmail(order, from, env.ORDER_TO)).catch(err => {
+  const [o, b] = await Promise.all([resendSend(env.RESEND_API_KEY, ownerEmail(order, from, env.ORDER_TO)).catch(err => {
     console.error("owner email failed", err);
     return false;
-  }), sendMail(env, buyerEmail(order, from, env.ORDER_TO)).catch(err => {
+  }), resendSend(env.RESEND_API_KEY, buyerEmail(order, from, env.ORDER_TO)).catch(err => {
     console.error("buyer email failed", err);
     return false;
   })]);
@@ -344,25 +342,18 @@ async function sendEmails(order, env, host) {
   return result;
 }
 
-// One call to Cloudflare Email Service. Resolves true when Cloudflare accepted the message.
-async function sendMail(env, message) {
-  const body = Object.assign({}, message);
-  // "Orders <orders@yourstore.com>" becomes { address, name }, the shape Cloudflare expects
-  const m = String(message.from || "").match(/^\s*"?([^"<]*?)"?\s*<([^<>]+)>\s*$/);
-  if (m) body.from = m[1] ? { address: m[2].trim(), name: m[1].trim() } : m[2].trim();
-  // Cloudflare needs a file type on every attachment (the order alert carries a small CSV)
-  if (message.attachments) {
-    body.attachments = message.attachments.map(a => Object.assign({ type: "text/csv", disposition: "attachment" }, a));
-  }
-  const res = await fetch("https://api.cloudflare.com/client/v4/accounts/" + env.EMAIL_ACCOUNT_ID + "/email/sending/send", {
+// One call to Resend. Resolves true when Resend accepted the message.
+async function resendSend(apiKey, message) {
+  const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { "Authorization": "Bearer " + env.EMAIL_API_TOKEN, "Content-Type": "application/json" },
-    body: JSON.stringify(body)
+    headers: {
+      "Authorization": "Bearer " + apiKey,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(message)
   });
-  const data = await res.json().catch(() => ({}));
-  const bounced = (data.result && data.result.permanent_bounces) || [];
-  if (!res.ok || !data.success || bounced.length) {
-    console.error("Cloudflare refused a message", res.status, JSON.stringify(data.errors || []), bounced.length ? "address bounced" : "");
+  if (!res.ok) {
+    console.error("Resend refused a message", res.status, await res.text().catch(() => ""));
     return false;
   }
   return true;
@@ -470,7 +461,7 @@ function totalsText(order) {
 function csvLine(cells) {
   return cells.map(c => '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"').join(",") + "\r\n";
 }
-// Text to base64 (Cloudflare Email Service wants attachments this way). Handles accents.
+// Text to base64 (Resend wants attachments this way). Handles accents.
 function toBase64(text) {
   const bytes = new TextEncoder().encode(text);
   let bin = "";
@@ -618,14 +609,14 @@ async function handleAuth(request, env, action) {
     const code = await codeFor(env.AUTH_SECRET, email, authWindow(Date.now()));
     const host = new URL(request.url).host;
     const from = env.ORDER_FROM || "Orders <orders@" + host.replace(/^www\./, "") + ">";
-    if (!env.EMAIL_API_TOKEN || !env.EMAIL_ACCOUNT_ID) {
-      console.error("EMAIL_API_TOKEN or EMAIL_ACCOUNT_ID is not set; the sign-in code cannot be emailed.");
+    if (!env.RESEND_API_KEY) {
+      console.error("RESEND_API_KEY is not set; the sign-in code cannot be emailed.");
       return json({
         ok: false,
         error: "Email is not set up on this store yet."
       }, 503);
     }
-    const sent = await sendMail(env, codeEmail(email, code, from, body && body.storeName)).catch(err => {
+    const sent = await resendSend(env.RESEND_API_KEY, codeEmail(email, code, from, body && body.storeName)).catch(err => {
       console.error("code email failed", err);
       return false;
     });
@@ -902,10 +893,10 @@ async function handleSettings(request, env, ctx) {
      2. reads the waiting list (restock_notify) and the live counts
         (inventory) with the service key
      3. emails everyone whose item is back, one email per person
-        listing every item of theirs that came back, through Cloudflare Email Service
+        listing every item of theirs that came back, through Resend
      4. stamps notified_at on those rows, so nobody is emailed twice
    Needs in Cloudflare: SUPABASE_URL, SUPABASE_ANON_KEY,
-   SUPABASE_SERVICE_KEY, EMAIL_API_TOKEN, EMAIL_ACCOUNT_ID (and ORDER_FROM / ORDER_TO as
+   SUPABASE_SERVICE_KEY, RESEND_API_KEY (and ORDER_FROM / ORDER_TO as
    for order emails). Missing any, it answers with what is missing and
    the admin shows that message; the count itself is still saved.
    The admin lives on another web address, so this route answers the
@@ -935,7 +926,7 @@ async function handleRestockNotify(request, env, host) {
     ok: false,
     error: "Use POST"
   }, 405);
-  const missing = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_KEY", "EMAIL_API_TOKEN", "EMAIL_ACCOUNT_ID"].filter(k => !env[k]);
+  const missing = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_KEY", "RESEND_API_KEY"].filter(k => !env[k]);
   if (missing.length) return restockReply({
     ok: false,
     error: "Not set in Cloudflare: " + missing.join(", ")
@@ -1034,7 +1025,7 @@ async function handleRestockNotify(request, env, host) {
       text
     };
     if (env.ORDER_TO) message.reply_to = env.ORDER_TO;
-    const ok = await sendMail(env, message).catch(() => false);
+    const ok = await resendSend(env.RESEND_API_KEY, message).catch(() => false);
     if (!ok) {
       failed++;
       continue;
