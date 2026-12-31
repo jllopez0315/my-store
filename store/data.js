@@ -58,6 +58,7 @@ const PRODUCTS = [
   { name: "Wolverine (BPC-157/TB-500)",  size: "20mg",   price: 80,  stock: true,  slug: "wolverine", sortAs: "BPC-157/TB-500" },
   { name: "Wolverine (BPC-157/TB-500)",  size: "10mg",   price: 60,  stock: true,  slug: "wolverine-10mg", sortAs: "BPC-157/TB-500" },
   { name: "GHK-Cu",                      size: "100mg",  price: 60,  stock: true,  slug: "ghk-cu" },
+  { name: "AHK-Cu",                      size: "100mg",  price: 60,  stock: true,  slug: "ahk-cu" },
   { name: "KLOW",                        size: "80mg",   price: 80,  stock: true,  slug: "klow" },
   { name: "NAD+",                        size: "1000mg", price: 80,  stock: true,  slug: "nad" },
   { name: "GLOW",                        size: "70mg",   price: 80,  stock: true,  slug: "glow" },
@@ -127,6 +128,7 @@ const BLURBS = {
   "MOTS-C":                      "Mitochondrial-derived 16-amino-acid peptide, synthetic. Lyophilized powder.",
   "Wolverine (BPC-157/TB-500)":  "Research blend of BPC-157 and TB-500 (a thymosin beta-4 fragment) in one vial. Lyophilized powder.",
   "GHK-Cu":                      "Copper complex of the tripeptide glycyl-L-histidyl-L-lysine. Lyophilized powder.",
+  "AHK-Cu":                      "Copper complex of the tripeptide L-alanyl-L-histidyl-L-lysine. Lyophilized powder.",
   "KLOW":                        "Research blend of KPV, GHK-Cu, BPC-157, and TB-500 in one vial. Lyophilized powder.",
   "NAD+":                        "Nicotinamide adenine dinucleotide, the oxidized form of the coenzyme. Lyophilized powder.",
   "GLOW":                        "Research blend of GHK-Cu, BPC-157, and TB-500 in one vial. Lyophilized powder.",
@@ -258,6 +260,9 @@ const STACKS = [
    sample: true adds the word "(sample)" beside the purity. Remove
               it from your real rows. */
 const COAS = [
+  { report: "Supplier report (USA Made)", compound: "AHK-Cu", size: "100mg",
+    batch: "AHK-100-308-26", analyzed: "2026-11-24", purity: "99.55",
+    lab: "Optiq Health Labs", file: "coa/ahk-cu-100mg.pdf", fullPanel: true },
   // Liquid blend: identity and the full safety panel, no purity figure.
   { report: "Supplier report (Iron Aminos)", compound: "Lipo-C + B12", size: "216mg",
     batch: "2612031151", analyzed: "2026-12-05",
