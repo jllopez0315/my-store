@@ -21,6 +21,16 @@
    colors.
    ============================================================ */
 
+/* ---- Store kit updates 12.30.26: added above the store's own styles so those still win ---- */
+/* SHARED: hidden words, buttons and pills stay hidden, and extra menu links rest on phones. */
+[hidden] { display: none !important; }
+@media (max-width: 640px) { .site-nav .extra-link { display: none; } }
+/* Update 1: business details and the FDA statement in the footer */
+.site-footer .foot-biz { margin-top: 8px; font-size: 12.5px; opacity: 0.85; line-height: 1.7; }
+.site-footer .foot-biz a { color: inherit; }
+.site-footer .foot-fda { margin: 14px auto 0; max-width: 760px; font-size: 11.5px; line-height: 1.7; opacity: 0.6; }
+/* ---- end of update styles (more are added here by later updates) ---- */
+
 /* ---------- 1. Tokens ---------- */
 :root {
   /* Stock brand palette. To recolor the store, change brandColor and

@@ -314,6 +314,48 @@ function staggerChildren(container, stepMs) {
    choices (see the SYNC block in settings.js), so it is written to be
    safe to run more than once. */
 const PAGE_TITLE = document.title.trim();   // the page name as written in the HTML ("Shop"), kept so the brand is added only once
+/* ---------- Business details and FDA statement in the footer ----------
+   Filled from SETTINGS.business on every page. Empty details are left
+   out. The legal page also uses .js-legal-line for "who we are". */
+function applyBusinessDetails() {
+  const b = SETTINGS.business || {};
+  const clean = v => String(v || "").trim();
+  const name = clean(b.legalName) || brandFull();
+  const footer = document.querySelector(".site-footer");
+  if (footer && SETTINGS.business) {
+    let biz = footer.querySelector(".foot-biz");
+    if (!biz) {
+      biz = document.createElement("div");
+      biz.className = "foot-biz";
+      const place = footer.querySelector(".foot-place");
+      if (place) place.insertAdjacentElement("afterend", biz); else footer.appendChild(biz);
+    }
+    const email = clean(SETTINGS.brand.contactEmail);
+    biz.innerHTML = [clean(b.legalName), clean(b.address), clean(b.phone)].filter(Boolean).map(esc)
+      .concat(email ? ['<a href="mailto:' + esc(email) + '">' + esc(email) + "</a>"] : []).join(" · ");
+    let fda = footer.querySelector(".foot-fda");
+    if (b.fdaDisclaimer === false) { if (fda) fda.remove(); }
+    else {
+      if (!fda) {
+        fda = document.createElement("div");
+        fda.className = "foot-fda";
+        const legal = footer.querySelector(".foot-legal");
+        if (legal) legal.insertAdjacentElement("afterend", fda); else footer.appendChild(fda);
+      }
+      fda.textContent = fdaStatement(name);
+    }
+  }
+  document.querySelectorAll(".js-fda").forEach(el => { el.textContent = fdaStatement(name); });
+  if (clean(b.legalName) || clean(b.address)) {
+    document.querySelectorAll(".js-legal-line").forEach(el => {
+      el.textContent = "The business behind this website is " + name + (clean(b.address) ? ", " + clean(b.address) : "") + (clean(b.phone) ? ", " + clean(b.phone) : "") + ".";
+    });
+  }
+}
+function fdaStatement(n) {
+  return n + " is a chemical supplier. " + n + " is not a compounding pharmacy or chemical compounding facility as defined under 503A of the Federal Food, Drug, and Cosmetic Act. " + n + " is not an outsourcing facility as defined under 503B of the Federal Food, Drug, and Cosmetic Act. The statements made regarding these products have not been evaluated by the Food and Drug Administration. The efficacy of these products has not been confirmed by FDA-approved research. These products are not intended to diagnose, treat, cure, or prevent any disease.";
+}
+
 function brandFull() {
   return (SETTINGS.brand.name + " " + (SETTINGS.brand.sub || "")).trim();
 }
@@ -346,6 +388,7 @@ function applyBrandText() {
   setAll(".wordmark[aria-label]", el => el.setAttribute("aria-label", full + ", home"));
   applyHeaderLogo(full);
   applyRestocksLink();
+  applyBusinessDetails();
   setAll(".js-brand", el => { el.textContent = full; });
   setAll(".js-brand-place", el => { el.textContent = place; });
   setAll("a.js-email", el => { el.textContent = b.contactEmail; el.href = "mailto:" + b.contactEmail; });

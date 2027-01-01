@@ -26,6 +26,21 @@
 
 const SETTINGS = {
 
+  /* ---------- BUSINESS DETAILS ----------
+     Shown in the footer of every page and on the legal page. Payment
+     processors look for these. Anything left as "" is not shown.
+     legalName     = your legal business name
+     address       = your business mailing address, on one line
+     phone         = your business phone number
+     fdaDisclaimer = true shows the FDA chemical supplier statement in
+                     the footer. Your attorney should review the wording. */
+  business: {
+    legalName: "Elite Research Labs LLC",
+    address: "3643 South Mooney Blvd #1042, Visalia, CA 93277",
+    phone: "",
+    fdaDisclaimer: true
+  },
+
   /* ---------- BRAND ----------
      name  = the big word in the header ("Your Brand")
      sub   = the small word beneath it between two thin rules ("Labs").
@@ -332,5 +347,5 @@ const SETTINGS = {
      Change it whenever legal.html changes. Changing it also asks
      every visitor to accept the gate again, and the legal page shows
      it as the "Last updated" date. Format: YYYY-MM-DD. */
-  termsVersion: "2026-10-05"
+  termsVersion: "2026-12-31"
 };
