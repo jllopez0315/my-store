@@ -342,13 +342,7 @@ if (!item) {
     // Vial: the spec table. Names and sizes only, no chemistry reference fields.
     const specRows = item.liquid
       ? [["Form", "Liquid"], ["Testing", "Third-party tested for identity, endotoxin, microbes, and heavy metals, documented per batch below"]]
-      : [["Form", "Lyophilized powder"], ["Purity", (function () {
-          // Says the real number when the current report is below 99%
-          const low = COAS.find(c => !c.archived && c.compound === item.name && c.size === item.size && c.purity && parseFloat(c.purity) < 99);
-          return low
-            ? "Third-party tested. The current report measures " + low.purity + "% by HPLC, below the lab's 99% specification. Documented per batch below"
-            : "Third-party tested to verify 99%+ purity, documented per batch below";
-        })()]];
+      : [["Form", "Lyophilized powder"], ["Purity", esc(purityLine(item))]];
     if (item.storage) specRows.push(["Storage", esc(item.storage)]);
     else if (!item.liquid) specRows.push(["Storage", "Keep lyophilized vials cool, dry, and away from light"]);
     if (item.researchedWith) specRows.push(["Researched with", researchedWithHTML(item)]);
@@ -361,10 +355,9 @@ if (!item) {
   let reportsHTML = "";
   const isSupplyKit = item.isKit && item.also === "supply";
   if ((item.category === "vial" || item.category === "kit") && !isSupplyKit) {
-    // Current (non-archived) COAS rows for this compound, newest first
-    const rows = COAS.filter(c => !c.archived && c.compound === item.name)
-      .sort((a, b) => b.analyzed.localeCompare(a.analyzed));
-    reportsHTML = '<div class="reports"><h2>Lab reports</h2><p class="sub">Independent certificates of analysis for this compound.</p>' +
+    // Current (non-archived) COAS rows for this compound and exact size, newest first
+    const rows = reportsFor(item.name, item.vialSize || item.size);
+    reportsHTML = '<div class="reports"><h2>Lab reports</h2><p class="sub">Independent certificates of analysis for this compound and size.</p>' +
       (rows.length
         ? rows.map(c => '<div class="report-row"><span>' + esc(c.size) + ' · lot <span class="mono">' + esc(c.batch) + '</span><span class="meta"> · ' + esc(c.lab) + ', ' + esc(c.analyzed) + '</span></span>' +
             '<span class="purity">' + coaPurityText(c) + '</span>' +

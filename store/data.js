@@ -358,6 +358,13 @@ function coaReportHTML(c) {
   if (c.file) return '<a href="' + c.file + '" target="_blank" rel="noopener">' + c.report + "</a>";
   return '<span class="mono">' + c.report + "</span>";
 }
+// The Purity row on a product page says what the current report
+// says, never a blanket promise. A purityNote on the item wins.
+function purityLine(item) {
+  if (item.purityNote) return item.purityNote;
+  const r = reportsFor(item.name, item.vialSize || item.size)[0];
+  return r ? coaPurityText(r) + " by HPLC, from the current lab report below" : "Tested by batch. The current report is published here when it is ready.";
+}
 // The Purity cell text, with the "(sample)" marker when set
 function coaPurityText(c) {
   if (!c.purity) return "Identity only";
@@ -819,19 +826,24 @@ const CATALOG = [];
    page, and the cart all refuse them. Supplies (bacteriostatic water)
    are exempt. A research set is held back when any vial inside it is.
    Runs once, when the catalog is built. */
-function hasLabReport(name) {
-  return COAS.some(c => !c.archived && c.compound === name);
+// A report counts only for the exact size it covers. A row with no
+// size counts for every size of that compound. Newest first.
+function sizeText(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
+function reportsFor(name, size) {
+  return COAS.filter(c => !c.archived && c.compound === name && (!c.size || !size || sizeText(c.size) === sizeText(size)))
+    .sort((a, b) => String(b.analyzed).localeCompare(String(a.analyzed)));
 }
+function hasLabReport(name, size) { return reportsFor(name, size).length > 0; }
 function applyLabReportRule() {
   if (!SETTINGS.rules || !SETTINGS.rules.requireLabReportToSell) return;
   CATALOG.forEach(c => {
     if (c.isStack) return;
     if (c.category === "supply" || c.also === "supply") return;
-    c.awaitingReport = !hasLabReport(c.name);
+    c.awaitingReport = !hasLabReport(c.name, c.vialSize || c.size);
   });
   CATALOG.filter(c => c.isStack).forEach(set => {
     const names = set.stack.contents.map(c => c[0]).concat(set.stack.free);
-    set.awaitingReport = names.some(n => !hasLabReport(n));
+    set.awaitingReport = names.some(n => { const p = findProduct(n); return !hasLabReport(n, p && p.size); });
   });
 }
 
