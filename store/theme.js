@@ -373,7 +373,7 @@
     // a host without the worker) it answers 204 or 404 and we ask the
     // database directly, exactly as before.
     function fromDatabase() {
-      return fetch(url, { headers: { apikey: sync.anonKey, Authorization: "Bearer " + sync.anonKey, Accept: "application/json" } })
+      return fetch(url, { headers: Object.assign({ apikey: sync.anonKey }, /^eyJ/.test(String(sync.anonKey)) ? { Authorization: "Bearer " + sync.anonKey } : {}, { Accept: "application/json" }) })
         .then(function (r) { if (!r.ok) throw new Error("store_settings " + r.status); return r.json(); })
         .then(function (rows) { var row = Array.isArray(rows) ? rows[0] : rows; return row && row.settings; });
     }

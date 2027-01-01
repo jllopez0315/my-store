@@ -929,7 +929,7 @@ function applyLiveStock(rows) {
     if (c && Date.now() - c.at < 86400000) applyLiveStock(c.rows);
   } catch (e) { /* no copy yet */ }
   const url = String(sync.supabaseUrl).replace(/\/+$/, "") + "/rest/v1/rpc/public_stock";
-  fetch(url, { method: "POST", headers: { apikey: sync.anonKey, Authorization: "Bearer " + sync.anonKey, "Content-Type": "application/json" }, body: "{}" })
+  fetch(url, { method: "POST", headers: Object.assign({ apikey: sync.anonKey }, /^eyJ/.test(String(sync.anonKey)) ? { Authorization: "Bearer " + sync.anonKey } : {}, { "Content-Type": "application/json" }), body: "{}" })
     .then(r => { if (!r.ok) throw new Error("public_stock " + r.status); return r.json(); })
     .then(rows => {
       if (!Array.isArray(rows)) return;

@@ -432,7 +432,7 @@ async function restockSubscribe(itemId, email) {
   if (!(sync.supabaseUrl && sync.anonKey)) return false;
   const res = await fetch(String(sync.supabaseUrl).replace(/\/+$/, "") + "/rest/v1/rpc/restock_subscribe", {
     method: "POST",
-    headers: { apikey: sync.anonKey, Authorization: "Bearer " + sync.anonKey, "Content-Type": "application/json" },
+    headers: Object.assign({ apikey: sync.anonKey }, /^eyJ/.test(String(sync.anonKey)) ? { Authorization: "Bearer " + sync.anonKey } : {}, { "Content-Type": "application/json" }),  // new sb_publishable_ keys go in apikey only
     body: JSON.stringify({ p_item_key: itemId, p_email: email })
   });
   return res.ok && (await res.json()) === true;

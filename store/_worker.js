@@ -501,6 +501,17 @@ function orderRef(iso) {
    it. That function lives in the database half of the kit. A failure
    here is logged and never stops the emails.
    ============================================================ */
+/* ---------- Supabase key headers ----------
+   Supabase has two key styles. The old ones are long and start with "eyJ"
+   (they are tokens, so they ride in the Authorization header too). The new
+   ones start with "sb_publishable_" or "sb_secret_". They are NOT tokens:
+   they go in the apikey header only, and sending them as a Bearer token is
+   refused. This helper handles both, so either style works. */
+function keyHeaders(key, extra) {
+  const h = { apikey: key };
+  if (/^eyJ/.test(String(key || ""))) h.Authorization = "Bearer " + key;
+  return Object.assign(h, extra || {});
+}
 // The database keeps an order's "request" text as the admin's Notes. A
 // discount code is added there ("Discount code DEANA15: -$15") so the admin
 // shows it on the order and its reports can count it. Emails are unchanged.
@@ -513,11 +524,7 @@ async function saveToDatabase(order, env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return false;
   const res = await fetch(String(env.SUPABASE_URL).replace(/\/$/, "") + "/rest/v1/rpc/intake_order", {
     method: "POST",
-    headers: {
-      "apikey": env.SUPABASE_SERVICE_KEY,
-      "Authorization": "Bearer " + env.SUPABASE_SERVICE_KEY,
-      "Content-Type": "application/json"
-    },
+    headers: keyHeaders(env.SUPABASE_SERVICE_KEY, { "Content-Type": "application/json" }),
     body: JSON.stringify({
       payload: dbPayload(order)
     })
@@ -850,11 +857,7 @@ async function handleSettings(request, env, ctx) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4000);
     const res = await fetch(base + "/rest/v1/store_settings?id=eq.1&select=settings", {
-      headers: {
-        apikey: key,
-        Authorization: "Bearer " + key,
-        Accept: "application/json"
-      },
+      headers: keyHeaders(key, { Accept: "application/json" }),
       signal: controller.signal
     });
     clearTimeout(timer);
@@ -970,11 +973,7 @@ async function handleRestockNotify(request, env, host) {
   const storeName = String(body.storeName || "").trim().slice(0, 60) || host.replace(/^www\./, "");
 
   // 2. Live counts (kits read from their vial row) and the waiting list
-  const service = {
-    apikey: env.SUPABASE_SERVICE_KEY,
-    Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY,
-    "Content-Type": "application/json"
-  };
+  const service = keyHeaders(env.SUPABASE_SERVICE_KEY, { "Content-Type": "application/json" });
   const invRes = await fetch(base + "/rest/v1/inventory?select=item_key,name,size,qty,parent_key,per_kit", {
     headers: service
   }).catch(() => null);
