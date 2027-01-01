@@ -223,7 +223,9 @@ const SETTINGS = {
 
   /* ---------- SHIPPING (US dollars, whole numbers) ----------
      flat      = standard shipping
-     freeOver  = standard shipping is free once the subtotal reaches this
+     freeOver  = standard shipping is free once the subtotal reaches this.
+                 Your choice: change the number, or use 0 to always
+                 charge shipping
      expedited = 3 to 5 day option (always charged)
      overnight = next business day option (always charged)
      pickupEnabled = true shows a "local pickup" box at checkout that

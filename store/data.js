@@ -30,7 +30,8 @@ const BRAND_NAME = SETTINGS.brand.name;
 const BRAND_SUB = SETTINGS.brand.sub;
 const CONTACT_EMAIL = SETTINGS.brand.contactEmail;
 const SHIPPING_FLAT = SETTINGS.shipping.flat;
-const FREE_SHIPPING_OVER = SETTINGS.shipping.freeOver;
+// 0 (or empty) in settings.js means shipping is always charged
+const FREE_SHIPPING_OVER = Number(SETTINGS.shipping.freeOver) > 0 ? Number(SETTINGS.shipping.freeOver) : Infinity;
 const EXPEDITED_COST = SETTINGS.shipping.expedited;
 const OVERNIGHT_COST = SETTINGS.shipping.overnight;
 const TERMS_VERSION = SETTINGS.termsVersion;

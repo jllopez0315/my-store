@@ -515,7 +515,7 @@ function updateTotals() {
   // Only Standard is ever waived, so the nudge stays hidden on Expedited
   // and Overnight rather than promising a discount that can't happen.
   const onStandard = !shippingChoice().startsWith("Overnight") && !shippingChoice().startsWith("Expedited");
-  const showNudge = sub > 0 && away > 0 && !isPickup() && onStandard;
+  const showNudge = sub > 0 && away > 0 && away !== Infinity && !isPickup() && onStandard;
   nudge.textContent = showNudge ? "Add $" + away + " more for free shipping." : "";
   nudge.classList.toggle("show", showNudge);
   updateBumps();
@@ -526,7 +526,7 @@ document.querySelectorAll('input[name="shipping_speed"]').forEach(r => r.addEven
 // Shipping rates on the labels come from settings.js, so changing a rate
 // or the free-shipping threshold there updates what the customer reads here.
 document.getElementById("rate-standard").textContent =
-  "$" + SHIPPING_FLAT + ", free over $" + FREE_SHIPPING_OVER;
+  "$" + SHIPPING_FLAT + (FREE_SHIPPING_OVER === Infinity ? "" : ", free over $" + FREE_SHIPPING_OVER);
 document.getElementById("rate-expedited").textContent = "$" + EXPEDITED_COST;
 document.getElementById("rate-overnight").textContent = "$" + OVERNIGHT_COST;
 // Local pickup row: only when settings.js switches it on

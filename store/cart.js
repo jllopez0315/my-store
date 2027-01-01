@@ -290,8 +290,10 @@ function cartRender() {
         '<div class="row"><span>After savings</span><strong>$' + afterDeal + "</strong></div>" +
         '<div class="ship-progress" style="margin: 0 0 4px">Applied automatically at checkout.</div>'
       : "") +
-    '<div class="ship-progress">' + (away > 0 ? "Add $" + away + " more for free shipping." : "You have free shipping.") +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+    // no bar when freeOver is 0 (shipping always charged)
+    (FREE_SHIPPING_OVER === Infinity ? "" :
+      '<div class="ship-progress">' + (away > 0 ? "Add $" + away + " more for free shipping." : "You have free shipping.") +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>') +
     '<a class="btn" href="checkout.html">Checkout</a>' +
     '<a class="continue" href="shop.html">Continue browsing</a>';
 }
@@ -412,6 +414,7 @@ function applyBrandText() {
   setAll("a.js-email", el => { el.textContent = b.contactEmail; el.href = "mailto:" + b.contactEmail; });
   setAll(".js-pay-methods", el => { el.textContent = payMethodsText(); });
   setAll(".js-free-over", el => { el.textContent = "$" + SETTINGS.shipping.freeOver; });
+  setAll(".js-free-ship", el => { el.hidden = !(Number(SETTINGS.shipping.freeOver) > 0); });   // hidden when shipping is always charged
   setAll(".js-ship-flat", el => { el.textContent = "$" + SETTINGS.shipping.flat; });
   setAll(".js-site-host", el => { el.textContent = location.hostname || "this website"; });
   setAll(".js-terms-date", el => { el.textContent = longDate(SETTINGS.termsVersion); });
