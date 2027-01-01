@@ -181,6 +181,21 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--teal); bord
 .kind-badge.sale { background: #E4F2F0; color: var(--teal-dark); }
 .kind-badge.expense { background: #F6E9DC; color: var(--amber); }
 .kind-badge.web { background: #ECE7F7; color: #4C3D8F; }
+/* [U17] Processor checklist: one row per item, with a colored status on the left */
+.pc-row { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.pc-row:first-child { border-top: 0; }
+.pc-st { flex: 0 0 128px; }
+.pc-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+.pc-tag.done { background: #E4F2F0; color: var(--teal-dark); }
+.pc-tag.attention { background: #F6E9DC; color: #8A5514; }
+.pc-tag.verify { background: #ECE7F7; color: #4C3D8F; }
+.pc-main { min-width: 0; }
+.pc-main b { font-size: 15px; }
+.pc-main p, .pc-main li { font-size: 13.5px; color: #4A5350; margin-top: 3px; overflow-wrap: anywhere; }
+.pc-main ul { margin: 4px 0 0 18px; }
+.pc-sum { font-size: 15px; font-weight: 600; margin: 14px 0 6px; }
+.pc-note { font-size: 12.5px; color: #6B736F; margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 640px) { .pc-row { flex-direction: column; gap: 5px; } .pc-st { flex: none; } }
 .kind-badge.verified { background: #E4F2F0; color: var(--teal-dark); }   /* buyer signed in with the email code */
 .entry select.status { width: auto; padding: 5px 8px; font-size: 12px; }
 .entry .quick { font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; border: none; border-radius: 6px; padding: 6px 10px; color: #fff; background: var(--teal); white-space: nowrap; }
@@ -207,6 +222,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--teal); bord
 
 /* ---------- Screens ---------- */
 .section { scroll-margin-top: 14px; }
+/* [U17] button row, also used by the Reviews screen */
+.rev-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.rev-tools .add-btn { margin-top: 0; }
 .section:not(.on) { display: none; }   /* the left menu picks which screen shows */
 .sec-head { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .sec-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -458,6 +476,8 @@ footer { text-align: center; font-size: 12px; color: #8A9490; padding: 20px; }
 
     <div class="grp">Reports</div>
     <button type="button" class="nav-btn" data-go="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+    <!-- [U17] Processor checklist: menu button. The number is how many items need attention, once checked. -->
+    <button type="button" class="nav-btn" data-go="checklist"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6l1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5"/></svg>Processor checklist<span class="n zero" id="nav-checklist">0</span></button>
 
     <div class="grp">Your store</div>
     <button type="button" class="nav-btn" data-go="look"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Look &amp; layout</button>
@@ -656,6 +676,23 @@ footer { text-align: center; font-size: 12px; color: #8A9490; padding: 20px; }
         <label class="f" style="margin-top:12px;"><span>Notes</span><input type="text" name="notes" placeholder="Optional"></label>
         <button type="submit" class="add-btn">Add expense</button>
       </form>
+      </div>
+    </div>
+
+    <!-- ============ [U17] PROCESSOR CHECKLIST ============
+         Reads your live store's settings and products and compares them
+         with what card processors commonly ask for. It only reports.
+         It never changes or blocks anything. -->
+    <div class="panel section" id="checklist-section" data-section="checklist">
+      <div class="sec-body">
+        <p class="hint">This reads your live store and lists what card processors commonly ask for. It only points things out. Nothing on your store is changed or blocked. Publish your latest edits first, since it checks what buyers see now.</p>
+        <div class="rev-tools">
+          <button type="button" class="add-btn small" id="pc-run">Check my store</button>
+          <button type="button" class="add-btn small btn-secondary" id="pc-print" disabled>Print</button>
+        </div>
+        <div class="pc-sum" id="pc-sum" aria-live="polite"></div>
+        <div id="pc-rows"></div>
+        <p class="pc-note" id="pc-note">Based on processor underwriting guidelines, which vary by processor and can change. Not legal advice. Have your attorney review policy text before publishing.</p>
       </div>
     </div>
 
@@ -2564,18 +2601,226 @@ lookForm.addEventListener('submit', async (e) => {
 })
 
 /* =====================================================
+   [U17] PROCESSOR CHECKLIST
+   1. pcReadStore   loads your store's settings.js and data.js inside a
+                    hidden, locked-down frame and gets a copy back
+   2. pcBuildRows   turns that copy into the list of rows
+   3. runChecklist  does both and draws the screen
+   To change the words it looks for, edit PC_WORDS below.
+   ===================================================== */
+let pcRows = []        // the rows from the last check
+let pcBusy = false
+
+// Words processors commonly question, and what to use instead
+const PC_WORDS = [
+  { find: /\b(oral|orally|sublingual|sublingually)\b/gi, use: 'Capsules: "Capsule form for precise research" or "Dry fill for transport only". Strips: name the form only.' },
+  { find: /\b(nasal|intranasal|spray|sprays)\b/gi, use: '"Atomized Solution", "Research Atomizer", or "Aerosolized Mister"' },
+  { find: /(?<!-)\bfree\b|\bBOGO\b|\bbuy one,? get one\b/gi, use: '"Included", "2 for 1", or "One More at No Extra Cost"' },
+  { find: /\b(stack|stacks|stacking)\b/gi, use: '"Bundle" or "Bundles"' },
+  { find: /\b(dose|doses|dosing|dosage|dosages)\b/gi, use: 'remove it' },
+  { find: /\b(inject\w*|syringes?)\b/gi, use: 'remove it' },
+  { find: /\b(steroids?|anabolic)\b/gi, use: 'remove it. Many processors do not allow these products.' },
+  { find: /\b(weight[- ]loss|fat[- ]loss|anti-?aging)\b/gi, use: 'remove it. Describe what the item is, never what it does.' },
+  { find: /\b(heal|heals|healed|healing|treat|treats|treated|treating|treatment|treatments|cure|cures|cured|curing)\b/gi, use: 'remove it. Describe what the item is, never what it does.' },
+  { find: /\b(semaglutide|tirzepatide|retatrutide)\b/gi, use: 'a short code, such as GLP-1SM, GLP-2TZ, or GLP-3RT. Check with your processor.' },
+  { find: /\b(capsules?|tablets?|dissolvable|strips?)\b/gi, soft: true, use: 'the form wording and disclaimer your processor asks for on this type of product' },
+]
+// Short codes that already follow the common pattern, or are only the name of a receptor
+const PC_GLP_OK = /^GLP-?[123](SM|TZ|RT)?$/i
+
+// Gets a copy of SETTINGS, PRODUCTS and the rest from the live store. The frame
+// has no access to this page or your login: it can only send one message back.
+function pcReadStore() {
+  return new Promise((resolve, reject) => {
+    const base = storeAddress()
+    if (!base) { reject(new Error('Your store address is not set. Add storeUrl in ADMIN_CONFIG at the top of admin/index.html, then try again.')); return }
+    const attr = (u) => escapeHtml(u).replace(/"/g, '&quot;')
+    const stamp = '?check=' + Date.now()   // skips an old saved copy of the files
+    const src = (f) => attr(new URL(f, base).href + stamp)
+    const secret = Math.random().toString(36).slice(2) + Date.now()
+    const frame = document.createElement('iframe')
+    frame.setAttribute('sandbox', 'allow-scripts')
+    frame.style.display = 'none'
+    frame.srcdoc = `<!DOCTYPE html><script src="${src('settings.js')}"><\/script><script src="${src('data.js')}"><\/script><script>
+      var out = { secret: ${JSON.stringify(secret)} };
+      try { out.SETTINGS = SETTINGS } catch (e) {}
+      try { out.PRODUCTS = PRODUCTS } catch (e) {}
+      try { out.KITS = KITS } catch (e) {}
+      try { out.STACKS = STACKS } catch (e) {}
+      try { out.COAS = COAS } catch (e) {}
+      try { out.BLURBS = BLURBS } catch (e) {}
+      try { out.setLines = STACKS.map(function (s) { return setBlurb(s) }) } catch (e) {}
+      parent.postMessage(JSON.stringify(out), '*');
+    <\/script>`
+    const finish = (fn, value) => {
+      clearTimeout(timer)
+      window.removeEventListener('message', onMessage)
+      frame.remove()
+      fn(value)
+    }
+    const onMessage = (ev) => {
+      if (ev.source !== frame.contentWindow || typeof ev.data !== 'string') return   // only our own frame counts
+      let d = null
+      try { d = JSON.parse(ev.data) } catch (e) { return }
+      if (!d || d.secret !== secret) return
+      if (!d.SETTINGS || !Array.isArray(d.PRODUCTS)) { finish(reject, new Error('Could not read settings.js and data.js at ' + base + '. Check that storeUrl in ADMIN_CONFIG is your live store address.')); return }
+      finish(resolve, d)
+    }
+    const timer = setTimeout(() => finish(reject, new Error('Your store did not answer at ' + base + '. Check the address in ADMIN_CONFIG and that the store is live, then try again.')), 8000)
+    window.addEventListener('message', onMessage)
+    document.body.appendChild(frame)
+  })
+}
+
+// Turns the store copy into rows: { status, title, text, items }
+function pcBuildRows(d) {
+  const S = d.SETTINGS || {}, brand = S.brand || {}, biz = S.business || {}, look = S.look || {}
+  const rules = S.rules || {}, facts = Array.isArray(S.facts) ? S.facts : []
+  const products = d.PRODUCTS || [], kits = d.KITS || [], sets = d.STACKS || [], coas = d.COAS || [], blurbs = d.BLURBS || {}
+  const rows = []
+  const add = (status, title, text, items) => rows.push({ status, title, text, items: items || [] })
+  const has = (v) => !!String(v || '').trim()
+  const same = (v) => String(v || '').toLowerCase().replace(/\s+/g, '')
+  const label = (p) => (p.name + ' ' + (p.size || '')).trim()
+  const unique = (list) => Array.from(new Set(list))
+
+  // --- Business details
+  const missing = [['legal or DBA name', biz.legalName], ['mailing address', biz.address], ['phone', biz.phone], ['contact email', brand.contactEmail]].filter(x => !has(x[1])).map(x => x[0])
+  add(missing.length ? 'attention' : 'done', 'Business name, address, phone, and email',
+    missing.length ? 'Missing from SETTINGS.business and SETTINGS.brand in settings.js: ' + missing.join(', ') + '.' : 'All four are filled in. They show in the footer of your store.')
+
+  // --- Checkout. These settings came with a later update, so a store without them is asked to look.
+  const co = S.checkout
+  const flag = (word) => { const k = Object.keys(co || {}).find(n => word.test(n) && typeof co[n] === 'boolean'); return k ? co[k] : null }
+  const asksType = flag(/research/i), asksBiz = flag(/business/i)
+  if (asksType === false || asksBiz === false) add('attention', 'Researcher type and business name at checkout', 'Switched off in SETTINGS.checkout. Many processors ask for one or both.')
+  else if (asksType === true && asksBiz !== false) add('done', 'Researcher type and business name at checkout', 'Checkout asks for the researcher type, and for a business name from everyone except independent researchers.')
+  else add('verify', 'Researcher type and business name at checkout', 'Open your checkout and confirm it asks for both. Independent researchers do not need a business name.')
+  add(rules.requireSignInToOrder ? 'done' : 'attention', 'Buyers verify their email before ordering',
+    rules.requireSignInToOrder ? 'Buyers sign in with an emailed code before the order form opens.' : 'requireSignInToOrder is off in settings.js. Many processors ask for account registration at checkout.')
+  add('verify', 'Research-use checkbox and FDA statement', 'Confirm that checkout has the required research-use checkbox and that your Terms or footer carry the FDA statement with your business name.')
+
+  // --- Products
+  const names = unique(products.map(p => p.name).concat(kits.map(k => k.name)))
+  const noBlurb = names.filter(n => !has(blurbs[n]))
+  add(noBlurb.length ? 'attention' : 'done', 'Every product has a description',
+    noBlurb.length ? 'No description in data.js (BLURBS) for:' : 'Every product name has a description. Each one should also name the form, such as lyophilized powder.', noBlurb)
+
+  const vials = products.filter(p => !p.supply)
+  const reportFor = (p) => coas.find(c => !c.archived && !c.sample && c.compound === p.name && (!has(c.size) || !has(p.size) || same(c.size) === same(p.size)))
+  const noCoa = vials.filter(p => !reportFor(p)).map(label)
+  add(noCoa.length ? 'attention' : 'done', 'Every product has a current lab report for its exact size',
+    noCoa.length ? 'No current report found for (sample rows and earlier batches do not count):' : 'Every product and size has a current report.', noCoa)
+  const supplies = unique(products.filter(p => p.supply).map(label))
+  if (supplies.length) add('verify', 'Supplies have paperwork', 'Supplies are not checked for a lab report. Keep a certificate from your supplier for:', supplies)
+
+  const vialKits = kits.filter(k => k.also !== 'supply')
+  if (!vialKits.length || look.hideVialKits === true) add('done', '10-vial kits', 'No 10-vial product kits are showing in your shop. Bacteriostatic water can stay unless your processor says otherwise.')
+  else add('attention', '10-vial kits', vialKits.length + ' kits are in your shop. Some processors don\'t allow kits. Bacteriostatic water can stay unless yours says otherwise.')
+
+  // --- Wording: every piece of text buyers read from settings.js and data.js
+  const texts = []
+  const see = (where, text) => { if (has(text)) texts.push([where, String(text)]) }
+  see('Tagline', brand.tagline)
+  facts.forEach((f, i) => see('Home page fact ' + (i + 1), f))
+  products.concat(kits).forEach(p => see('Product: ' + label(p), label(p)))
+  Object.keys(blurbs).forEach(n => see('Description: ' + n, blurbs[n]))
+  sets.forEach(s => see('Bundle name: ' + s.name, s.name))
+  ;(d.setLines || []).forEach((t, i) => see('Bundle description: ' + ((sets[i] || {}).name || i + 1), t))
+  const flagged = [], check = []
+  PC_WORDS.forEach(w => texts.forEach(([where, text]) => {
+    const hits = unique((text.match(w.find) || []).map(x => x.toLowerCase()))
+    if (hits.length) (w.soft ? check : flagged).push(where + ': "' + hits.join('", "') + '". Suggested: ' + w.use)
+  }))
+  add(flagged.length ? 'attention' : 'done', 'Product and store wording',
+    flagged.length ? 'Words processors often question. This list only suggests. You decide what to change.' : 'None of the common problem words were found in your names, descriptions, bundles, tagline, or facts. Text typed straight into a page is not scanned.', flagged)
+
+  const codes = unique(names.map(n => (String(n).match(/\bGLP-?[A-Z0-9]+/i) || [''])[0]).filter(c => c && !PC_GLP_OK.test(c)))
+  codes.forEach(c => check.push('Product code: ' + c + '. Some processors want GLP-1SM, GLP-2TZ, or GLP-3RT. Check with your processor.'))
+  if (check.length) add('verify', 'Names and forms to check with your processor', 'These may be fine. Processors differ, so ask yours.', check)
+
+  // --- Things only the owner can confirm
+  add('verify', 'Descriptions are accurate', 'Any scientific statement in a description should be backed by a peer-reviewed citation.')
+  add('verify', 'Articles have citations', 'If you publish articles, each needs peer-reviewed citations. No articles is fine too.')
+  add('verify', 'Refund, shipping, and cookie policies', 'Confirm each policy is on your store and easy to find.')
+  add('verify', 'Your policies match what you do', 'Read your refund, shipping, and privacy wording against how you really run the store.')
+  add('verify', 'Attorney review', 'Have your attorney review your Terms, Disclaimer, and Privacy Policy. A checklist is not legal protection.')
+  add('verify', 'No pictures of people', 'Look through your store for photos of people, body parts, or before-and-after images.')
+  return rows
+}
+
+const PC_LABEL = { attention: 'Needs attention', verify: 'Owner to verify', done: 'Done' }
+function pcRowsHtml(rows) {
+  return ['attention', 'verify', 'done'].flatMap(st => rows.filter(r => r.status === st)).map(r => `<div class="pc-row">
+      <div class="pc-st"><span class="pc-tag ${r.status}">${PC_LABEL[r.status]}</span></div>
+      <div class="pc-main"><b>${escapeHtml(r.title)}</b><p>${escapeHtml(r.text)}</p>
+        ${r.items.length ? '<ul>' + r.items.map(i => '<li>' + escapeHtml(i) + '</li>').join('') + '</ul>' : ''}</div>
+    </div>`).join('')
+}
+async function runChecklist() {
+  if (pcBusy) return
+  pcBusy = true
+  $('pc-run').disabled = true
+  $('pc-sum').textContent = 'Reading your store...'
+  try {
+    const d = await pcReadStore()
+    // The tagline, facts and brand saved on Look & layout win over settings.js, as they do on the store
+    try {
+      const { data } = await sb.from(SETTINGS_TABLE).select('settings').eq('id', 1).maybeSingle()
+      const saved = (data && data.settings) || {}
+      d.SETTINGS.brand = Object.assign({}, d.SETTINGS.brand, saved.brand)
+      if (Array.isArray(saved.facts)) d.SETTINGS.facts = saved.facts
+    } catch (e) { /* no database: settings.js is what buyers see */ }
+    pcRows = pcBuildRows(d)
+    const n = (st) => pcRows.filter(r => r.status === st).length
+    $('pc-sum').textContent = n('attention') + ' need attention, ' + n('verify') + ' for you to verify, ' + n('done') + ' done.'
+    $('pc-rows').innerHTML = pcRowsHtml(pcRows)
+    $('pc-print').disabled = false
+    $('nav-checklist').textContent = n('attention'); $('nav-checklist').classList.toggle('zero', n('attention') === 0)
+  } catch (e) {
+    pcRows = []
+    $('pc-rows').innerHTML = ''
+    $('pc-print').disabled = true
+    $('pc-sum').textContent = e.message || 'The check did not finish. Try again.'
+  } finally {
+    pcBusy = false
+    $('pc-run').disabled = false
+  }
+}
+$('pc-run').addEventListener('click', runChecklist)
+// Print: a plain copy of the rows in a hidden frame
+$('pc-print').addEventListener('click', () => {
+  const frame = document.createElement('iframe')
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;'
+  document.body.appendChild(frame)
+  const doc = frame.contentWindow.document
+  doc.open()
+  doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Processor-Ready Checklist</title><style>
+    body { font-family: Georgia, serif; color: #1C2B28; font-size: 13px; line-height: 1.5; }
+    h1 { font-size: 22px; margin: 0; } .pc-row { border-top: 1px solid #DDD4C3; padding: 10px 0; page-break-inside: avoid; }
+    .pc-tag { font-weight: bold; font-size: 11px; text-transform: uppercase; } p { margin: 3px 0; } ul { margin: 4px 0 0 18px; padding: 0; }
+    @page { size: letter; margin: 0.6in; }</style></head><body>
+    <h1>${escapeHtml(STORE_NAME)}: Processor-Ready Checklist</h1><p>${today()}. ${escapeHtml($('pc-sum').textContent)}</p>
+    ${pcRowsHtml(pcRows)}<p>${escapeHtml($('pc-note').textContent)}</p></body></html>`)
+  doc.close()
+  setTimeout(() => { frame.contentWindow.print(); setTimeout(() => frame.remove(), 1500) }, 350)
+})
+/* [U17] end */
+
+/* =====================================================
    SCREENS: the left menu shows one screen at a time.
    The summary cards on Home and the menu buttons both call
    goToSection; data-pick can preset a filter or tab. The last
    screen you were on is remembered on this device.
    ===================================================== */
 const SCREEN_KEY = 'store_admin_screen_v1'
-const SCREEN_TITLES = { home: 'Home', inventory: 'Inventory', customers: 'Customers', add: 'Add a sale or expense', reports: 'Reports', entries: 'Orders and expenses', look: 'Look & layout' }
+const SCREEN_TITLES = { home: 'Home', inventory: 'Inventory', customers: 'Customers', add: 'Add a sale or expense', reports: 'Reports', entries: 'Orders and expenses', look: 'Look & layout', checklist: 'Processor-Ready Checklist' }
 function showScreen(name) {
   if (!document.querySelector(`[data-section="${name}"]`)) name = 'home'
   document.querySelectorAll('.section').forEach(el => el.classList.toggle('on', el.dataset.section === name))
   document.querySelectorAll('.side .nav-btn[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === name))
   $('screen-title').textContent = SCREEN_TITLES[name] || 'Home'
+  if (name === 'checklist' && !pcRows.length) runChecklist()
   try { localStorage.setItem(SCREEN_KEY, name) } catch (e) {}
   window.scrollTo({ top: 0 })
 }
