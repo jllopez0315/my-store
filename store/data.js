@@ -64,6 +64,13 @@ const TERMS_VERSION = SETTINGS.termsVersion;
    When one compound comes in several sizes, the FIRST size listed
    is the one the research sets use.
    ---------------------------------------------------------------- */
+/* ---------- Renamed products ----------
+   Changed a product's page slug? Add the old slug and the new one
+   here, so links people saved still open the right page. It can be
+   empty. (GLP-RT30 and GLP-RT20 kept their rt30 and rt20 slugs.) */
+const RENAMED_SLUGS = {
+};
+
 // GLOW's current batch measured just under its label (AxisPharm report)
 const GLOW_PURITY = "99.4% by HPLC. This batch measured 68.1mg against its 70mg label, per the current lab report below.";
 const PRODUCTS = [
@@ -825,7 +832,9 @@ const CATALOG = [];
     byId[id] = c;
     CATALOG.push(c);
   });
-  KITS.forEach(k => {
+  // look.hideVialKits in settings.js leaves the 10-vial kits out of the shop
+  const kits = SETTINGS.look && SETTINGS.look.hideVialKits === true ? [] : KITS;
+  kits.forEach(k => {
     const id = itemId(k);
     CATALOG.push(Object.assign({}, k, {
       id: id, slug: id, category: "kit", isKit: true,
@@ -888,7 +897,16 @@ function refreshSetStock() {
 
 // Look up one catalog item by its id or its page slug
 function findCatalogItem(key) {
-  return CATALOG.find(c => c.id === key || c.slug === key);
+  return CATALOG.find(c => c.id === key || c.slug === key) || movedItem(key);
+}
+// An old link: a renamed product goes to its new page, and a
+// hidden 10-vial kit goes to its single vial.
+function movedItem(key) {
+  const k = String(key || "");
+  const now = RENAMED_SLUGS[k];
+  if (now) return CATALOG.find(c => c.slug === now || c.id === now);
+  const vial = k.replace(/-kit-10-vials$/, "");
+  return vial !== k ? CATALOG.find(c => c.id === vial) : undefined;
 }
 
 // Other sizes of the same compound (for the product page)

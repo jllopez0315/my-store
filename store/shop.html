@@ -227,8 +227,9 @@ const items = CATALOG.slice().sort((a, b) =>
 const cards = new Map();
 items.forEach(it => { const el = buildCard(it); cards.set(it.id, el); grid.appendChild(el); });
 
-// The New button shows only when there is something under it
+// The New and Kits buttons show only when there is something under them
 document.querySelector('.pill[data-cat="new"]').hidden = !items.some(isNew);
+document.querySelector('.pill[data-cat="kit"]').hidden = !items.some(it => it.isKit);
 
 function matches(it) {
   if (state.cat === "new") { if (!isNew(it)) return false; } else
@@ -292,7 +293,7 @@ stickyStack.addEventListener("transitionend", placeToolbar);
 
 // A link like shop.html#kits opens with that category selected
 const hash = location.hash.replace("#", "");
-const pill = document.querySelector('.pill[data-cat="' + { kits: "kit", vials: "vial", sets: "set", stacks: "set", supplies: "supply", new: "new" }[hash] + '"]');
+const pill = document.querySelector('.pill[data-cat="' + { kits: "kit", vials: "vial", sets: "set", stacks: "set", bundles: "set", supplies: "supply", new: "new" }[hash] + '"]');
 if (pill && !pill.hidden) pill.click(); else applyFilters();
 
 // A link like shop.html?q=smx-7 (from the search box on product pages)

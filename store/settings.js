@@ -165,6 +165,9 @@ const SETTINGS = {
     heroImage: "img/hero-elite.webp",
     heroVideo: "",
     restocksPage: false,
+    // true hides every 10-vial kit from the shop. Some payment
+    // processors don't allow kits. Your KITS list in data.js stays as it is.
+    hideVialKits: true,
     // how many days an item shows the "New" tag (see newSince in data.js)
     newDays: 90
   },
