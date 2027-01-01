@@ -447,6 +447,8 @@ html.layout-center[data-theme="light"] .hero .veil { background: linear-gradient
     <a href="shop.html">See everything</a>
   </div>
   <div class="grid" id="featured-grid"></div>
+  <!-- A clear way into the full shop -->
+  <p class="shop-all"><a class="btn" href="shop.html">Shop all products</a></p>
 </section>
 
 <!-- ============ HOW THIS STORE WORKS ============ -->
@@ -594,7 +596,13 @@ document.addEventListener("store-settings", applyHeroBackground);
 
 /* ---------- Featured: the lineup set in data.js (FEATURED_SLUGS) ---------- */
 const grid = document.getElementById("featured-grid");
-FEATURED_SLUGS.map(findCatalogItem).filter(Boolean).forEach(c => grid.appendChild(buildCard(c)));
+// The featured row hides sold-out items with no current report (when that
+// switch is on), and checks again when the live stock counts arrive.
+const featured = FEATURED_SLUGS.map(findCatalogItem).filter(Boolean).map(c => [c, buildCard(c)]);
+featured.forEach(([c, card]) => grid.appendChild(card));
+const showFeatured = () => featured.forEach(([c, card]) => { card.style.display = listedInShop(c) ? "" : "none"; });
+showFeatured();
+document.addEventListener("store-stock", showFeatured);
 staggerChildren(grid, 70);
 
 /* ---------- Hero: the three vials on the right ----------

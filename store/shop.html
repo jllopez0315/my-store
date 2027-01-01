@@ -232,6 +232,7 @@ document.querySelector('.pill[data-cat="new"]').hidden = !items.some(isNew);
 document.querySelector('.pill[data-cat="kit"]').hidden = !items.some(it => it.isKit);
 
 function matches(it) {
+  if (!listedInShop(it)) return false;
   if (state.cat === "new") { if (!isNew(it)) return false; } else
   // An item can name a second filter it belongs under (also: "supply")
   if (state.cat !== "all" && it.category !== state.cat && it.also !== state.cat) return false;

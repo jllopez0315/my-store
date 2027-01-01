@@ -46,6 +46,12 @@
 .coa-panel iframe { flex: 1; width: 100%; border: 0; }
 .coa-pic { flex: 1; overflow: auto; text-align: center; }
 .coa-pic img { max-width: 100%; height: auto; }
+/* Shop all button, and a menu that fits on tablets */
+.shop-all { text-align: center; margin-top: 32px; }
+@media (min-width: 641px) and (max-width: 1000px) {
+  .site-nav { gap: 18px; }
+  .site-nav a { letter-spacing: 0.08em; font-size: 11.5px; }
+}
 /* ---- end of update styles (more are added here by later updates) ---- */
 
 /* ---------- 1. Tokens ---------- */

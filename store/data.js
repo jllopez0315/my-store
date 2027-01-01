@@ -390,6 +390,12 @@ function isNew(item) {
   const age = (Date.now() - new Date(item.newSince + "T00:00:00").getTime()) / 86400000;
   return age >= 0 && age < ((SETTINGS.look && SETTINGS.look.newDays) || 90);
 }
+// Out of stock with no current lab report for its size: left out of the shop when the switch is on
+function listedInShop(item) {
+  if (!(SETTINGS.look && SETTINGS.look.hideSoldOutNoReport === true)) return true;
+  if (item.isStack || item.category === "supply" || item.also === "supply" || !item.soldOut) return true;
+  return hasLabReport(item.name, item.vialSize || item.size);
+}
 function purityLine(item) {
   if (item.purityNote) return item.purityNote;
   const r = reportsFor(item.name, item.vialSize || item.size)[0];
