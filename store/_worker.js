@@ -459,7 +459,7 @@ function itemsTable(order) {
 function totalsTable(order) {
   if (!order.items.length) return "";
   const row = (k, v, bold) => "<tr><td style=\"padding:4px 0;text-align:right;color:#666;\">" + k + "</td><td style=\"padding:4px 0 4px 16px;text-align:right;" + (bold ? "font-weight:bold;font-size:17px;" : "") + "\">" + v + "</td></tr>";
-  return "<table style=\"border-collapse:collapse;margin:0 0 18px auto;\">" + row("Subtotal", "$" + money(order.subtotal)) + (order.discount > 0 ? row("Discount (" + escapeHtml(order.discountCode || "code") + ")", "-$" + money(order.discount)) : "") + row("Shipping (" + escapeHtml(order.shippingChoice) + ")", order.shippingCost === 0 ? "Free" : "$" + money(order.shippingCost)) + row("Total", "$" + money(order.total), true) + "</table>";
+  return "<table style=\"border-collapse:collapse;margin:0 0 18px auto;\">" + row("Subtotal", "$" + money(order.subtotal)) + (order.discount > 0 ? row("Discount (" + escapeHtml(order.discountCode || "code") + ")", "-$" + money(order.discount)) : "") + row("Shipping (" + escapeHtml(order.shippingChoice) + ")", order.shippingCost === 0 ? "Included" : "$" + money(order.shippingCost)) + row("Total", "$" + money(order.total), true) + "</table>";
 }
 function itemsText(order) {
   if (!order.items.length) return "";
@@ -467,7 +467,7 @@ function itemsText(order) {
 }
 function totalsText(order) {
   if (!order.items.length) return "";
-  return "Subtotal: $" + money(order.subtotal) + (order.discount > 0 ? "\nDiscount (" + (order.discountCode || "code") + "): -$" + money(order.discount) : "") + "\nShipping (" + order.shippingChoice + "): " + (order.shippingCost === 0 ? "Free" : "$" + money(order.shippingCost)) + "\nTotal: $" + money(order.total) + "\n";
+  return "Subtotal: $" + money(order.subtotal) + (order.discount > 0 ? "\nDiscount (" + (order.discountCode || "code") + "): -$" + money(order.discount) : "") + "\nShipping (" + order.shippingChoice + "): " + (order.shippingCost === 0 ? "Included" : "$" + money(order.shippingCost)) + "\nTotal: $" + money(order.total) + "\n";
 }
 // One CSV row, every cell quoted so commas in addresses are safe
 function csvLine(cells) {

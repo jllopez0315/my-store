@@ -292,7 +292,7 @@ function cartRender() {
       : "") +
     // no bar when freeOver is 0 (shipping always charged)
     (FREE_SHIPPING_OVER === Infinity ? "" :
-      '<div class="ship-progress">' + (away > 0 ? "Add $" + away + " more for free shipping." : "You have free shipping.") +
+      '<div class="ship-progress">' + (away > 0 ? "Add $" + away + " more and standard shipping is included." : "Standard shipping is included.") +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>') +
     '<a class="btn" href="checkout.html">Checkout</a>' +
     '<a class="continue" href="shop.html">Continue browsing</a>';

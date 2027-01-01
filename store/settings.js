@@ -170,7 +170,7 @@ const SETTINGS = {
     hideVialKits: true,
     // true hides an item that is out of stock AND has no current
     // lab report for its exact size. It comes back on its own.
-    hideSoldOutNoReport: false,
+    hideSoldOutNoReport: true,
     // how many days an item shows the "New" tag (see newSince in data.js)
     newDays: 90
   },

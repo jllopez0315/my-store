@@ -270,7 +270,7 @@ input[readonly] { background: var(--hairline); color: var(--ink-soft); }
            when shipping.pickupEnabled is true in settings.js. -->
       <label class="agree pickup-row" id="pickup-row" hidden>
         <input type="checkbox" name="local_pickup" value="Yes, local pickup" id="pickup-box">
-        <span>I'm local and will pick up my order (free shipping).<span class="pickup-note" id="pickup-note"></span></span>
+        <span>I'm local and will pick up my order (no shipping charge).<span class="pickup-note" id="pickup-note"></span></span>
       </label>
 
       <!-- Discount code: codes live in settings.js (discounts) -->
@@ -501,7 +501,7 @@ function updateTotals() {
   const sub = cartSubtotal();
   document.getElementById("subtotal").textContent = "$" + sub;
   document.getElementById("shipping").textContent =
-    (sub > 0 && isPickup()) ? "Pickup" : (sub > 0 && shippingCost() === 0) ? "Free" : "$" + shippingCost();
+    (sub > 0 && isPickup()) ? "Pickup" : (sub > 0 && shippingCost() === 0) ? "Included" : "$" + shippingCost();
   const off = discountAmount();
   document.getElementById("discount-row").hidden = !(off > 0);
   document.getElementById("discount").textContent = "-$" + off;
@@ -516,7 +516,7 @@ function updateTotals() {
   // and Overnight rather than promising a discount that can't happen.
   const onStandard = !shippingChoice().startsWith("Overnight") && !shippingChoice().startsWith("Expedited");
   const showNudge = sub > 0 && away > 0 && away !== Infinity && !isPickup() && onStandard;
-  nudge.textContent = showNudge ? "Add $" + away + " more for free shipping." : "";
+  nudge.textContent = showNudge ? "Add $" + away + " more and standard shipping is included." : "";
   nudge.classList.toggle("show", showNudge);
   updateBumps();
 }
@@ -526,7 +526,7 @@ document.querySelectorAll('input[name="shipping_speed"]').forEach(r => r.addEven
 // Shipping rates on the labels come from settings.js, so changing a rate
 // or the free-shipping threshold there updates what the customer reads here.
 document.getElementById("rate-standard").textContent =
-  "$" + SHIPPING_FLAT + (FREE_SHIPPING_OVER === Infinity ? "" : ", free over $" + FREE_SHIPPING_OVER);
+  "$" + SHIPPING_FLAT + (FREE_SHIPPING_OVER === Infinity ? "" : ", included on orders of $" + FREE_SHIPPING_OVER + " or more");
 document.getElementById("rate-expedited").textContent = "$" + EXPEDITED_COST;
 document.getElementById("rate-overnight").textContent = "$" + OVERNIGHT_COST;
 // Local pickup row: only when settings.js switches it on

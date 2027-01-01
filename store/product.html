@@ -317,8 +317,8 @@ if (!item) {
     middleHTML =
       '<ul class="contents">' +
         s.contents.map(c => { const p = findProduct(c[0]); return "<li><span>" + c[1] + " &times; " + esc(c[0]) + (p ? " " + p.size : "") + "</span></li>"; }).join("") +
-        freeVials.map(v => '<li class="free"><span>1 &times; ' + esc(v.name) + " " + v.size + '</span><span class="free-tag">Free</span></li>').join("") +
-        '<li class="free"><span>2 &times; Bacteriostatic Water 10mL</span><span class="free-tag">Free</span></li>' +
+        freeVials.map(v => '<li class="free"><span>1 &times; ' + esc(v.name) + " " + v.size + '</span><span class="free-tag">Included</span></li>').join("") +
+        '<li class="free"><span>2 &times; Bacteriostatic Water 10mL</span><span class="free-tag">Included</span></li>' +
       "</ul>";
   } else if (item.isKit) {
     // The "priced at 8" line shows only when the kit really is 8 x the vial price
@@ -327,7 +327,7 @@ if (!item) {
     middleHTML =
       '<table class="spec">' +
         "<tr><th>Contents</th><td>10 vials of " + esc(item.name) + " " + esc(item.vialSize) + "</td></tr>" +
-        (pricedAt8 ? "<tr><th>Pricing</th><td>Priced at 8 vials. Two vials come free.</td></tr>" : "") +
+        (pricedAt8 ? "<tr><th>Pricing</th><td>Ten vials, priced at eight.</td></tr>" : "") +
         (item.liquid
           ? "<tr><th>Form</th><td>Liquid</td></tr>" + (vial && vial.storage ? "<tr><th>Storage</th><td>" + esc(vial.storage) + "</td></tr>" : "")
           : "<tr><th>Form</th><td>Lyophilized powder</td></tr>" +
