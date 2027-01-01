@@ -296,11 +296,11 @@ const COAS = [
   { report: "Supplier report (USA Made)", compound: "GLOW", size: "70mg",
     batch: "27Aug2026-28", analyzed: "2026-08-24", purity: "99.4",
     lab: "AxisPharm", file: "coa/glow-70mg-usa-made.pdf" },
-  // Liquid blend: the lab confirmed identity and ran the full safety panel
-  // but did not measure purity, so this row has no purity value.
-  { report: "Supplier report (Iron Aminos)", compound: "Lipo-C + B12", size: "216mg",
-    batch: "2610279087", analyzed: "2026-10-28",
-    lab: "Freedom Diagnostics Testing", file: "coa/lipo-c-b12-216mg-iron-aminos.pdf", fullPanel: true, archived: true },
+  // HIDDEN (Jan 2027, at Jose's request): the October 2026 Lipo-C + B12 report.
+  // Kept here and in coa/ for the record. Remove the // marks to show it again.
+  // { report: "Supplier report (Iron Aminos)", compound: "Lipo-C + B12", size: "216mg",
+  //   batch: "2610279087", analyzed: "2026-10-28",
+  //   lab: "Freedom Diagnostics Testing", file: "coa/lipo-c-b12-216mg-iron-aminos.pdf", fullPanel: true, archived: true },
   { report: "Supplier report (Kerui)", compound: "KLOW", size: "80mg",
     batch: "2609250800", analyzed: "2026-09-27", purity: "99.67",
     lab: "Freedom Diagnostics Testing", file: "coa/klow-80mg-kerui.pdf" },
