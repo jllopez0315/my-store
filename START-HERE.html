@@ -532,8 +532,8 @@
     <h2 id="updating">Updating the kit later</h2>
     <p>When Dr. Johnna releases a new version, you download the new zip. Your store stays where it is. Same site, same address, same accounts. You never make a new site for an update.</p>
     <p>Your own files are the ones you filled in: <code>store/settings.js</code>, <code>store/data.js</code>, the pictures in <code>store/img/</code>, the lab reports in <code>store/coa/</code>, the <code>ADMIN_CONFIG</code> block in <code>admin/index.html</code>, and your edits to <code>store/legal.html</code>. Everything else is kit code.</p>
-    <p>The update is: copy the new kit files over the old ones, except those owner files, then publish again (drag the folder in again on Path A, or push on Path B). With Claude Code it's one prompt:</p>
-    <div class="prompt">Update my store to the new kit version in ~/Downloads/store-kit-v1.1, keep my settings.js, data.js, img, coa, legal.html and my admin config, then show me the preview.</div>
+    <p>Never reinstall the kit or copy kit files over this store. Install updates one at a time, by editing the existing files in place. Each update folder comes with its own instructions (README-FOR-CLAUDE.md). Publish again afterwards the same way as always. With Claude Code it's one prompt:</p>
+    <div class="prompt">Read README-FOR-CLAUDE.md in the update folder, back up my store, and tell me which updates I already have before changing anything.</div>
     <p>If the version note says the database changed, there will be a small SQL file in the download to run once in your Supabase SQL Editor, the same way you ran <code>setup.sql</code>. The note will say so, and which file.</p>
   </section>
 

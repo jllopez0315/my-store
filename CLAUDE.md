@@ -171,10 +171,10 @@ If I correct you on the same thing twice, offer to add the rule to this file.
 When Dr. Johnna releases a new kit version, I download the new zip and ask you to update my store. Same site, same address, same accounts. Never a new site.
 
 - My own files, which you keep as they are: `store/settings.js`, `store/data.js`, everything in `store/img/`, everything in `store/coa/`, the `ADMIN_CONFIG` block in `admin/index.html`, and my edits to `store/legal.html`. Everything else is kit code.
-- The update is: copy the new kit files over the old ones, except my own files listed above, then run the pre-publish check and show me the preview. I say "publish" the same way as always.
-- The prompt I'll use: `Update my store to the new kit version in ~/Downloads/store-kit-v1.1, keep my settings.js, data.js, img, coa, legal.html and my admin config, then show me the preview.`
+- Never reinstall the kit or copy kit files over this store. Install updates one at a time, by editing the existing files in place. Follow the update folder's own instructions (README-FOR-CLAUDE.md), then run the pre-publish check and show me the preview. I say "publish" the same way as always.
+- The prompt I'll use: `Read README-FOR-CLAUDE.md in the update folder, back up my store, and tell me which updates I already have before changing anything.`
 - If the version note says the database changed, the download includes a small SQL file. Tell me which file it is and that I run it once in my Supabase SQL Editor, the same way I ran `setup.sql`. You never run it.
-- If anything in the new version would overwrite one of my own files, stop and tell me before copying.
+- If an update would change one of my own files beyond the exact lines it names, stop and tell me first.
 
 # Support
 
