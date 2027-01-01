@@ -47,21 +47,36 @@ const TERMS_VERSION = SETTINGS.termsVersion;
 
    slug: the product page address (product.html?p=slug).
 
+   OPTIONAL EXTRAS (add any of these to a row, inside the braces):
+   wasPrice: 60            shows the old price crossed out and a
+                           "Sale" tag. Use a price you really charged.
+   newSince: "2026-12-30"  shows a "New" tag, and lists the item
+                           under the shop's New button. Turns itself off
+                           after 90 days (look.newDays in settings.js).
+   purityNote: "..."       your own words in the Purity row.
+   underfilled: { labeled: "10mg", tested: "9.2mg", wasPrice: 60 }
+                           tells buyers the batch tested under its
+                           label and that the price reflects it.
+   key: "old-name-10mg"    only when you RENAME a product: keeps
+                           it tied to its old inventory row.
+
    When one compound comes in several sizes, the FIRST size listed
    is the one the research sets use.
    ---------------------------------------------------------------- */
+// GLOW's current batch measured just under its label (AxisPharm report)
+const GLOW_PURITY = "99.4% by HPLC. This batch measured 68.1mg against its 70mg label, per the current lab report below.";
 const PRODUCTS = [
   { name: "GLP-RT30",                    size: "30mg",   price: 150, stock: true,  slug: "rt30", key: "rt30-30mg" },
-  { name: "GLP-RT20",                    size: "20mg",   price: 120, stock: true,  slug: "rt20", key: "rt20-20mg" },
+  { name: "GLP-RT20",                    size: "20mg",   price: 120, stock: true,  slug: "rt20", key: "rt20-20mg", newSince: "2026-12-31" },
   { name: "Tesamorelin",                 size: "10mg",   price: 60,  stock: true,  slug: "tesamorelin" },
   { name: "MOTS-C",                      size: "10mg",   price: 60,  stock: true,  slug: "mots-c" },
   { name: "Wolverine (BPC-157/TB-500)",  size: "20mg",   price: 80,  stock: true,  slug: "wolverine", sortAs: "BPC-157/TB-500" },
   { name: "Wolverine (BPC-157/TB-500)",  size: "10mg",   price: 60,  stock: true,  slug: "wolverine-10mg", sortAs: "BPC-157/TB-500" },
   { name: "GHK-Cu",                      size: "100mg",  price: 60,  stock: true,  slug: "ghk-cu" },
-  { name: "AHK-Cu",                      size: "100mg",  price: 60,  stock: true,  slug: "ahk-cu" },
+  { name: "AHK-Cu",                      size: "100mg",  price: 60,  stock: true,  slug: "ahk-cu", newSince: "2026-12-31" },
   { name: "KLOW",                        size: "80mg",   price: 80,  stock: true,  slug: "klow" },
   { name: "NAD+",                        size: "1000mg", price: 80,  stock: true,  slug: "nad" },
-  { name: "GLOW",                        size: "70mg",   price: 80,  stock: true,  slug: "glow" },
+  { name: "GLOW",                        size: "70mg",   price: 80,  stock: true,  slug: "glow", purityNote: GLOW_PURITY },
   { name: "PT-141",                      size: "10mg",   price: 60,  stock: true,  slug: "pt-141" },
   { name: "SS-31",                       size: "50mg",   price: 100, stock: false, slug: "ss-31" },
   { name: "Semax",                       size: "10mg",   price: 60,  stock: true,  slug: "semax" },
@@ -100,7 +115,7 @@ const KITS = [
   { name: "GHK-Cu",                      size: "100mg kit · 10 vials",   price: 480,  stock: true },
   { name: "KLOW",                        size: "80mg kit · 10 vials",    price: 640,  stock: false },
   { name: "NAD+",                        size: "1000mg kit · 10 vials",  price: 640,  stock: true },
-  { name: "GLOW",                        size: "70mg kit · 10 vials",    price: 640,  stock: false },
+  { name: "GLOW",                        size: "70mg kit · 10 vials",    price: 640,  stock: false, purityNote: GLOW_PURITY },
   { name: "PT-141",                      size: "10mg kit · 10 vials",    price: 480,  stock: true },
   { name: "SS-31",                       size: "50mg kit · 10 vials",    price: 800,  stock: false },
   { name: "Semax",                       size: "10mg kit · 10 vials",    price: 480,  stock: true },
@@ -360,6 +375,12 @@ function coaReportHTML(c) {
 }
 // The Purity row on a product page says what the current report
 // says, never a blanket promise. A purityNote on the item wins.
+// New for look.newDays days after its newSince date, then the tag goes away by itself
+function isNew(item) {
+  if (!item || !item.newSince) return false;
+  const age = (Date.now() - new Date(item.newSince + "T00:00:00").getTime()) / 86400000;
+  return age >= 0 && age < ((SETTINGS.look && SETTINGS.look.newDays) || 90);
+}
 function purityLine(item) {
   if (item.purityNote) return item.purityNote;
   const r = reportsFor(item.name, item.vialSize || item.size)[0];

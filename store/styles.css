@@ -29,6 +29,13 @@
 .site-footer .foot-biz { margin-top: 8px; font-size: 12.5px; opacity: 0.85; line-height: 1.7; }
 .site-footer .foot-biz a { color: inherit; }
 .site-footer .foot-fda { margin: 14px auto 0; max-width: 760px; font-size: 11.5px; line-height: 1.7; opacity: 0.6; }
+/* Sale tag beside a price */
+.price .value { font-size: 0.72em; font-weight: 400; color: var(--ink-mute); text-decoration: line-through; margin-left: 4px; }
+.sale-pill { display: inline-block; vertical-align: middle; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: var(--brand); color: var(--cream); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* New tag on a product picture */
+.card-media .tag.new, .photo .tag.new, html[data-theme="light"] .card-media .tag.new, html[data-theme="light"] .photo .tag.new { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* The note on a batch that tested under its label */
+.card-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin: 6px 0; }
 /* ---- end of update styles (more are added here by later updates) ---- */
 
 /* ---------- 1. Tokens ---------- */

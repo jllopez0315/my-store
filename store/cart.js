@@ -127,10 +127,27 @@ function cardMediaHTML(item) {
   }
   // Kits show the vial they contain with a small "10 vials" tag;
   // supplies get a "Supply" tag. The vial itself is drawn by vialSVG().
-  const tag = item.isKit ? '<span class="tag">10 vials</span>'
+  // A recently added item gets a "New" tag.
+  const tag = isNew(item) ? '<span class="tag new">New</span>'
+    : item.isKit ? '<span class="tag">10 vials</span>'
     : item.category === "supply" ? '<span class="tag">Supply</span>' : "";
   return '<a class="card-media plate' + (item.isKit ? ' kit' : '') + '" href="' + href + '">' + tag +
     (item.isKit ? kitSVG(item, itemLabel(item) + ", ten research vials in a case") : vialSVG(item, itemLabel(item) + " research vial")) + "</a>";
+}
+// The price: with a crossed-out old price and a Sale tag when the
+// item has a wasPrice (or underfilled.wasPrice). Bundles cross out
+// the value of everything inside, with no Sale tag.
+function priceHTML(item) {
+  if (item.isStack) return "$" + item.price + ' <s class="value">$' + setValue(item.stack) + "</s>";
+  const was = Number((item.underfilled && item.underfilled.wasPrice) || item.wasPrice || 0);
+  if (!(was > item.price)) return "$" + item.price;
+  return "$" + item.price + ' <s class="value">$' + was + '</s> <span class="sale-pill">Sale</span>';
+}
+// One honest line for a batch that tested under its label
+function underfilledText(item) {
+  const u = item.underfilled;
+  if (!u) return "";
+  return "This batch is labeled " + u.labeled + " and tested at " + u.tested + ". The price reflects the tested amount.";
 }
 // The card's button: normally Add to cart; greyed out when it can't be bought
 function cardButtonHTML(item) {
@@ -148,7 +165,8 @@ function buildCard(item) {
     cardMediaHTML(item) +
     '<div class="card-body">' +
       '<div class="card-title"><a href="product.html?p=' + item.slug + '">' + esc(item.name) + '</a><span class="size">' + esc(sizeText) + "</span></div>" +
-      '<div class="card-meta"><span class="price">$' + item.price + (item.isStack ? ' <s class="value">$' + setValue(item.stack) + "</s>" : "") + "</span>" + stockBadgeHTML(item) + "</div>" +
+      '<div class="card-meta"><span class="price">' + priceHTML(item) + "</span>" + stockBadgeHTML(item) + "</div>" +
+      (item.underfilled ? '<p class="card-note">' + esc(underfilledText(item)) + "</p>" : "") +
       cardButtonHTML(item) +
     "</div>";
   return el;

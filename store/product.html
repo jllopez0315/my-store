@@ -254,7 +254,7 @@ if (!item) {
     photoHTML = '<div class="photo plate fan" id="photo"><span class="fan-stack float">' + setVials(item).map(v => vialSVG(v)).join("") + "</span></div>";
   } else {
     photoHTML = '<div class="photo plate' + (item.isKit ? ' kit' : '') + '" id="photo">' +
-      (item.isKit ? '<span class="tag">10 vials</span>' : "") +
+      (isNew(item) ? '<span class="tag new">New</span>' : item.isKit ? '<span class="tag">10 vials</span>' : "") +
       '<div class="float">' + (item.isKit ? kitSVG(item, itemLabel(item) + ", ten research vials in a case") : vialSVG(item, itemLabel(item) + " research vial")) + "</div></div>";
   }
 
@@ -399,7 +399,8 @@ if (!item) {
         "<h1>" + esc(item.name) + "</h1>" +
         '<p class="size-line">' + (item.isStack ? "Research set · " + item.stack.contents.length + " compounds" : item.isKit ? "10 vials · " + esc(item.vialSize) + " each" : esc(item.size) + (item.category === "vial" ? " per vial" : "")) + "</p>" +
         blurbHTML +
-        '<p class="price">$' + item.price + (item.isStack ? ' <s class="value">$' + setValue(item.stack) + "</s>" : "") + "</p>" +
+        '<p class="price">' + priceHTML(item) + "</p>" +
+        (item.underfilled ? '<p class="card-note">' + esc(underfilledText(item)) + "</p>" : "") +
         stockLine +
         (item.comingSoon ? "" : '<div class="buy-row" id="buy-row">' + buyRowHTML() + "</div>") +
         '<p class="ruo-line">For laboratory research use only</p>' +

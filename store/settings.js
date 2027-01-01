@@ -164,7 +164,9 @@ const SETTINGS = {
     accentColor: "#1f7aff",
     heroImage: "img/hero-elite.webp",
     heroVideo: "",
-    restocksPage: false
+    restocksPage: false,
+    // how many days an item shows the "New" tag (see newSince in data.js)
+    newDays: 90
   },
 
   /* ---------- THREE FACTS ----------
