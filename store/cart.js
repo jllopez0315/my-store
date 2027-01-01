@@ -605,3 +605,27 @@ document.addEventListener("DOMContentLoaded", () => {
   if (stack && stack.parentNode) stack.parentNode.insertBefore(bar, stack);
   else document.body.insertBefore(bar, document.body.firstChild);
 })();
+
+/* ---------- Lab report pop-up ----------
+   A click on any lab report link opens it on the same page. Close it
+   with the X, the Escape key, or a click outside. On phones the report
+   opens in its own tab instead, where it is easier to zoom. */
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.coa-link");
+  if (!a || e.metaKey || e.ctrlKey || window.matchMedia("(max-width: 700px)").matches) return;
+  e.preventDefault();
+  const href = a.getAttribute("href");
+  const isPicture = /\.(png|jpe?g|webp|gif)(\?|$)/i.test(href);
+  const box = document.createElement("div");
+  box.className = "coa-modal";
+  box.innerHTML = '<div class="coa-panel" role="dialog" aria-modal="true" aria-label="Lab report">' +
+    '<div class="coa-bar"><strong>Lab report</strong><a href="' + esc(href) + '" target="_blank" rel="noopener">Open in a new tab</a>' +
+    '<button type="button" class="coa-close" aria-label="Close">&times;</button></div>' +
+    (isPicture ? '<div class="coa-pic"><img src="' + esc(href) + '" alt="Lab report"></div>' : '<iframe src="' + esc(href) + '" title="Lab report"></iframe>') + "</div>";
+  const close = () => { box.remove(); document.removeEventListener("keydown", onKey); a.focus(); };
+  const onKey = ev => { if (ev.key === "Escape") close(); };
+  box.addEventListener("click", ev => { if (ev.target === box || ev.target.closest(".coa-close")) close(); });
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(box);
+  box.querySelector(".coa-close").focus();
+});

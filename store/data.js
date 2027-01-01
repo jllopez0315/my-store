@@ -370,7 +370,8 @@ const COAS = [
 // The Report cell for one row: a link when the row has a file,
 // plain text when it does not.
 function coaReportHTML(c) {
-  if (c.file) return '<a href="' + c.file + '" target="_blank" rel="noopener">' + c.report + "</a>";
+  // class "coa-link": cart.js opens these in a pop-up on the page
+  if (c.file) return '<a class="coa-link" href="' + c.file + '" target="_blank" rel="noopener">' + c.report + "</a>";
   return '<span class="mono">' + c.report + "</span>";
 }
 // The Purity row on a product page says what the current report

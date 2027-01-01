@@ -36,6 +36,16 @@
 .card-media .tag.new, .photo .tag.new, html[data-theme="light"] .card-media .tag.new, html[data-theme="light"] .photo .tag.new { background: var(--accent); border-color: var(--accent); color: #fff; }
 /* The note on a batch that tested under its label */
 .card-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin: 6px 0; }
+/* Lab report pop-up */
+.coa-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.coa-panel { background: #fff; color: #1A1F29; width: min(960px, 100%); height: min(92vh, 1200px); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.coa-bar { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid #ddd; font-size: 14px; }
+.coa-bar strong { margin-right: auto; }
+.coa-bar a { color: #1A1F29; }
+.coa-close { border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: #1A1F29; padding: 0 6px; }
+.coa-panel iframe { flex: 1; width: 100%; border: 0; }
+.coa-pic { flex: 1; overflow: auto; text-align: center; }
+.coa-pic img { max-width: 100%; height: auto; }
 /* ---- end of update styles (more are added here by later updates) ---- */
 
 /* ---------- 1. Tokens ---------- */
